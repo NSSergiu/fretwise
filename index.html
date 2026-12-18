@@ -4,58 +4,136 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#101013" media="(prefers-color-scheme: dark)">
-  <title>Guitar Theory: learn the fretboard</title>
-  <meta name="description" content="Free games for learning the notes on the guitar fretboard.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%235b4bd5'/></svg>">
+  <meta name="theme-color" content="#2b5c9e">
+  <title>Guitar Theory: learn guitar theory through games</title>
+  <meta name="description" content="Free games and lessons for learning guitar theory, starting with the notes on the neck.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><rect width='30' height='30' rx='7' fill='%232b5c9e'/><path fill='none' stroke='%23e8b64c' stroke-width='3' stroke-linecap='round' d='M4 15q3-9 6 0t6 0q3-13 6 0t5 0'/></svg>">
+  <link rel="preload" href="fonts/BricolageGrotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
-  <script type="module" src="js/main.js"></script>
+  <link rel="stylesheet" href="css/home.css">
+  <script type="module" src="js/home.js"></script>
 </head>
 <body>
+  <!-- Guitar bits used as small decorations. "currentColor" takes the .deco colour. -->
+  <svg class="sr-only" aria-hidden="true">
+    <defs>
+      <path id="pick" fill="currentColor" d="M50 96C36 85 6 48 6 27C6 8 28 4 50 4s44 4 44 23C94 48 64 85 50 96z"/>
+      <g id="pedal">
+        <rect fill="currentColor" stroke="#1a1a1a" stroke-width="5" x="8" y="6" width="84" height="128" rx="14"/>
+        <g fill="#fbfaf7" stroke="#1a1a1a" stroke-width="4"><circle cx="31" cy="36" r="13"/><circle cx="69" cy="36" r="13"/><circle cx="50" cy="104" r="17"/></g>
+        <path stroke="#1a1a1a" stroke-width="4" stroke-linecap="round" d="M31 36l-6-8M69 36l7-7M26 66h48"/>
+        <circle fill="#e2483d" cx="50" cy="78" r="5"/>
+      </g>
+    </defs>
+  </svg>
+
   <header>
-    <span class="brand">Guitar Theory</span>
-    <nav aria-label="Sections"><a href="./" aria-current="page">Fretboard Notes</a></nav>
+    <a class="brand" href="./">
+      <svg class="logo" width="30" height="24" viewBox="0 0 30 24" aria-hidden="true"><path d="M2 12q3-9 6 0t6 0q3-13 6 0t6 0q2-5 4 0"/></svg>
+      Guitar Theory
+    </a>
+    <nav aria-label="Sections">
+      <a href="#games">Games</a>
+      <a href="#lessons">Lessons <span class="soon">Soon</span></a>
+    </nav>
+    <a class="btn small" href="fretboard.html">Play now</a>
   </header>
 
   <main>
-    <fieldset id="modes" class="segmented">
-      <legend class="sr-only">Game mode</legend>
-      <label><input type="radio" name="mode" value="find"><span>Find the note</span></label>
-      <label><input type="radio" name="mode" value="name"><span>Name the note</span></label>
-    </fieldset>
+    <section class="hero">
+      <svg class="deco red" viewBox="0 0 100 100" style="--x:90%;--y:48px;--w:38px;--r:22deg" aria-hidden="true"><use href="#pick"/></svg>
+      <svg class="deco green" viewBox="0 0 100 140" style="--x:89%;--y:240px;--w:68px;--r:10deg" aria-hidden="true"><use href="#pedal"/></svg>
+      <svg class="deco white" viewBox="0 0 100 100" style="--x:12%;--y:270px;--w:22px;--r:-30deg" aria-hidden="true"><use href="#pick"/></svg>
+      <div class="wrap">
+        <h1>Learn guitar theory by playing.</h1>
+        <p>Free. No account. One minute a round.</p>
+        <div class="actions">
+          <a class="btn" href="fretboard.html">Play a game</a>
+          <button type="button" class="btn plain" aria-disabled="true">Start the lessons <span class="soon">Soon</span></button>
+        </div>
+      </div>
+    </section>
 
-    <h1 id="prompt" aria-live="polite"></h1>
-    <p id="feedback" role="status"></p>
-    <div id="board"></div>
-    <dl class="stats">
-      <div><dt>Score</dt><dd id="score">0</dd></div>
-      <div><dt>Streak</dt><dd id="streak">0</dd></div>
-      <div><dt>Best streak</dt><dd id="best">0</dd></div>
-    </dl>
-    <p class="hint">Tap a string’s letter to turn it on or off.</p>
-    <div id="answers" role="group" aria-label="Answers" hidden></div>
+    <div class="edge from-blue to-green" aria-hidden="true"><svg viewBox="0 0 2880 48" preserveAspectRatio="none"><path d="M0 24q90-30 180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0V49H0z"/></svg></div>
 
-    <form id="options" aria-label="Game options">
-      <fieldset class="segmented"><legend>Note names</legend>
-        <label><input type="radio" name="accidentals" value="both"><span>Both</span></label>
-        <label><input type="radio" name="accidentals" value="sharps"><span>Sharps ♯</span></label>
-        <label><input type="radio" name="accidentals" value="flats"><span>Flats ♭</span></label>
-      </fieldset>
-      <fieldset class="segmented"><legend>Neck length</legend>
-        <label><input type="radio" name="neck" value="12"><span>12 frets</span></label>
-        <label><input type="radio" name="neck" value="22"><span>22 frets</span></label>
-      </fieldset>
-      <fieldset class="range"><legend>Practise frets</legend>
-        <select name="from" aria-label="From fret"></select> to <select name="to" aria-label="To fret"></select>
-      </fieldset>
-      <fieldset class="segmented"><legend>Hand</legend>
-        <label><input type="radio" name="hand" value="right"><span>Right</span></label>
-        <label><input type="radio" name="hand" value="left"><span>Left</span></label>
-      </fieldset>
-    </form>
+    <section id="games" class="games">
+      <svg class="deco red" viewBox="0 0 100 140" style="--x:9%;--y:170px;--w:76px;--r:-12deg" aria-hidden="true"><use href="#pedal"/></svg>
+      <svg class="deco gold" viewBox="0 0 100 100" style="--x:16%;--y:380px;--w:34px;--r:24deg" aria-hidden="true"><use href="#pick"/></svg>
+      <div class="wrap narrow">
+        <h2>Games</h2>
+        <ul class="list" data-reveal>
+          <li>
+            <div><h3>Fretboard Notes</h3><p>Find and name every note.</p></div>
+            <a class="btn" href="fretboard.html">Play<span class="sr-only"> Fretboard Notes</span></a>
+          </li>
+          <!-- Placeholder games: replace the text and link when each one exists. -->
+          <li>
+            <div><h3>Interval Ear</h3><p>Placeholder: intervals.</p></div>
+            <button type="button" class="btn plain" aria-disabled="true"><span class="sr-only">Interval Ear: </span><span class="soon">Soon</span></button>
+          </li>
+          <li>
+            <div><h3>Chord Builder</h3><p>Placeholder: build a chord.</p></div>
+            <button type="button" class="btn plain" aria-disabled="true"><span class="sr-only">Chord Builder: </span><span class="soon">Soon</span></button>
+          </li>
+        </ul>
+      </div>
+    </section>
 
-    <noscript>This game needs JavaScript.</noscript>
+    <div class="edge from-green to-page" aria-hidden="true"><svg viewBox="0 0 2880 48" preserveAspectRatio="none"><path d="M0 24q90-30 180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0V49H0z"/></svg></div>
+
+    <!-- Placeholder lesson titles: replace when the lessons are written. -->
+    <section id="lessons">
+      <svg class="deco green" viewBox="0 0 100 100" style="--x:18%;--y:60px;--w:34px;--r:-20deg" aria-hidden="true"><use href="#pick"/></svg>
+      <div class="wrap">
+        <h2>Lessons</h2>
+        <div class="trail" data-reveal>
+          <svg class="across" viewBox="0 0 900 60" preserveAspectRatio="none" aria-hidden="true"><path d="M112 30C187 0 262 0 337 30S487 60 562 30S712 0 787 30"/></svg>
+          <svg class="down" viewBox="0 0 60 900" preserveAspectRatio="none" aria-hidden="true"><path d="M30 88C-5 168-5 249 30 329S65 491 30 571S-5 732 30 812"/></svg>
+          <ol class="path">
+            <li>What a note is</li>
+            <li>Sharps and flats</li>
+            <li>Intervals</li>
+            <li>The major scale</li>
+          </ol>
+        </div>
+        <button type="button" class="btn" aria-disabled="true">Start the lessons <span class="soon">Soon</span></button>
+      </div>
+    </section>
+
+    <section class="why">
+      <svg class="deco red" viewBox="0 0 100 100" style="--x:90%;--y:60px;--w:30px;--r:18deg" aria-hidden="true"><use href="#pick"/></svg>
+      <div class="wrap">
+        <h2>Practice in a spare minute</h2>
+        <div class="tiles" data-reveal>
+          <div class="tile gold">
+            <svg viewBox="0 0 96 96" aria-hidden="true"><circle class="dial" cx="48" cy="52" r="36"/><path d="M38 8h20M48 8v8"/><path class="hand" d="M48 52V28"/></svg>
+            <h3>One-minute rounds</h3>
+          </div>
+          <div class="tile green">
+            <div class="eq" data-bars="9" aria-hidden="true"></div>
+            <h3>Real guitar sound</h3>
+          </div>
+          <div class="tile red">
+            <span class="count" data-count="12" aria-hidden="true">12</span>
+            <h3>Your best streak is saved</h3>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="edge from-page to-blue" aria-hidden="true"><svg viewBox="0 0 2880 48" preserveAspectRatio="none"><path d="M0 24q90-30 180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0V49H0z"/></svg></div>
+
+    <section class="closing">
+      <svg class="deco gold" viewBox="0 0 100 140" style="--x:14%;--y:70px;--w:64px;--r:-10deg" aria-hidden="true"><use href="#pedal"/></svg>
+      <svg class="deco white" viewBox="0 0 100 100" style="--x:27%;--y:170px;--w:26px;--r:32deg" aria-hidden="true"><use href="#pick"/></svg>
+      <div class="eq backdrop" data-bars="40" aria-hidden="true"></div>
+      <div class="wrap">
+        <h2>Ready to play?</h2>
+        <a class="btn" href="fretboard.html">Play a game</a>
+      </div>
+    </section>
   </main>
+
+  <footer><a href="sounds/CREDITS.md">Sound credits</a></footer>
 </body>
 </html>

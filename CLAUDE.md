@@ -9,7 +9,7 @@ A free web app that teaches guitar theory through games. Plain HTML/CSS/JS (ES m
 
 ## Layout
 
-- `js/theory.js`, `js/game.js`: pure logic, tested. `js/fretboard.js`, `js/main.js`: DOM.
+- `js/theory.js`, `js/game.js`: pure logic, tested. `js/fretboard.js`, `js/main.js`: DOM. `js/sound.js`, `js/storage.js`: audio and saving (`sanitize` is tested).
 - Design tokens (colours, spacing, motion) are at the top of `css/style.css`.
 
 ## Working rules

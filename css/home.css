@@ -1,0 +1,170 @@
+/* Home page only; tokens and base styles come from style.css. */
+@font-face {
+  font-family: "Bricolage";
+  src: url("../fonts/BricolageGrotesque.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+html { scroll-behavior: smooth; }
+h1, h2, h3, .brand, .btn { font-family: "Bricolage", system-ui, sans-serif; }
+main { max-width: none; padding: 0; text-align: left; }
+section { padding: var(--s6) var(--s4); }
+.wrap { max-width: 1080px; margin: 0 auto; }
+h1 { margin: 0 0 var(--s3); font-size: clamp(40px, 5.4vw, 68px); font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; }
+h2 { margin: 0 0 var(--s2); font-size: clamp(32px, 4.5vw, 48px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+h3 { margin: 0; font-size: 22px; line-height: 1.2; }
+p { margin: var(--s2) 0; }
+
+header { justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: var(--s2); font-size: 20px; }
+header nav { text-align: right; }
+nav a { display: inline-block; padding: var(--s2) 0; font-weight: 600; }
+
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s3); margin-top: var(--s4); }
+
+/* Chunky button: the solid bottom edge sinks when pressed. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 52px;
+  padding: 0 var(--s4);
+  border: 2px solid var(--tolex);
+  border-radius: 16px;
+  background: var(--gold);
+  box-shadow: 0 5px 0 var(--tolex);
+  color: var(--tolex);
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 250ms cubic-bezier(.34, 1.56, .64, 1), box-shadow 250ms;
+}
+.btn:hover { transform: translateY(-3px); box-shadow: 0 8px 0 var(--tolex); }
+.btn:active { transform: translateY(5px); box-shadow: none; transition-duration: 50ms; }
+.btn.plain { background: var(--pickguard); }
+.btn.small { min-height: 44px; padding: 0 var(--s3); font-size: 16px; box-shadow: 0 3px 0 var(--tolex); }
+.btn[aria-disabled="true"] { cursor: default; transform: none; box-shadow: 0 5px 0 var(--tolex); }
+.soon { padding: 0 var(--s2); border-radius: 999px; background: var(--tolex); color: var(--pickguard); font-size: 13px; }
+
+section { position: relative; overflow: hidden; }
+section > .wrap { position: relative; }
+.narrow { max-width: 640px; }
+h2 { text-align: center; }
+
+.hero { background: var(--lake-blue); color: var(--pickguard); padding: 72px var(--s4) 96px; text-align: center; }
+.hero p { font-size: 22px; }
+.hero :focus-visible, .closing :focus-visible { outline-color: var(--pickguard); }
+.games { background: var(--surf-green); color: var(--tolex); }
+.games :focus-visible { outline-color: var(--tolex); }
+.closing { background: var(--lake-blue); color: var(--pickguard); text-align: center; padding-block: var(--s6) 112px; }
+.closing h2 { margin-bottom: var(--s4); }
+
+/* Small guitar bits in the margins, bobbing gently. */
+.deco { position: absolute; left: var(--x); top: var(--y); width: var(--w); rotate: var(--r); overflow: visible; pointer-events: none; animation: bob 5s ease-in-out infinite alternate; }
+.deco:nth-of-type(even) { animation-delay: -2.5s; }
+@keyframes bob { to { translate: 0 -9px; } }
+.deco.gold { color: var(--gold); }
+.deco.red { color: var(--fiesta-red); }
+.deco.green { color: var(--surf-green); }
+.deco.white { color: var(--pickguard); }
+
+/* Wave edges: the section colours slosh into each other. */
+.edge { height: 48px; overflow: hidden; margin-block: -1px; position: relative; z-index: 1; }
+.edge svg { display: block; width: max(200%, 2000px); height: 100%; animation: slide 14s linear infinite; }
+.from-blue { background: var(--lake-blue); }
+.from-green { background: var(--surf-green); }
+.from-page { background: var(--bg); }
+.to-green path { fill: var(--surf-green); }
+.to-page path { fill: var(--bg); }
+.to-blue path { fill: var(--lake-blue); }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+.list { margin: var(--s4) 0 0; padding: 0; list-style: none; }
+.list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-bottom: var(--s4);
+  padding: var(--s3) var(--s4);
+  border: 2px solid var(--tolex);
+  border-radius: 20px;
+  background: var(--pickguard);
+  box-shadow: 0 5px 0 var(--tolex);
+}
+.list p { margin: var(--s1) 0 0; }
+
+/* A numbered trail joined by a wave: the lessons really are a sequence. */
+#lessons { text-align: center; }
+.trail { position: relative; margin: var(--s5) 0; }
+.trail svg { position: absolute; fill: none; stroke: var(--fiesta-red); stroke-width: 6; stroke-linecap: round; clip-path: inset(0 100% 0 0); }
+.trail .across { left: 0; top: 2px; width: 100%; height: 60px; }
+.trail .down { display: none; }
+.trail.in svg { clip-path: inset(0); transition: clip-path 1.6s linear; }
+.path { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 0; list-style: none; counter-reset: step; font: 700 20px "Bricolage", system-ui, sans-serif; }
+.path li { display: flex; flex-direction: column; align-items: center; gap: var(--s3); counter-increment: step; }
+.path li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 3px solid var(--tolex);
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--tolex);
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s4); margin-top: var(--s5); text-align: center; }
+.tile { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s5) var(--s3); border: 2px solid var(--tolex); border-radius: 24px; color: var(--tolex); }
+.tile.gold { background: var(--gold); }
+.tile.green { background: var(--surf-green); }
+.tile.red { background: var(--fiesta-red); }
+.tile > svg { width: 96px; height: 96px; fill: none; stroke: var(--tolex); stroke-width: 6; stroke-linecap: round; }
+.dial { fill: var(--pickguard); }
+.hand { transform-origin: 48px 52px; }
+.in .hand { animation: sweep 4s linear infinite; }
+@keyframes sweep { to { transform: rotate(360deg); } }
+.count { font: 800 80px/96px "Bricolage", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+
+.eq { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 96px; }
+.eq i { width: 8px; height: calc(var(--h) * 100%); border-radius: 4px; background: currentColor; transform-origin: bottom; }
+.in .eq i, .eq.backdrop i { animation: bounce 0.7s ease-in-out infinite alternate; }
+.eq.backdrop { position: absolute; inset: auto 0 0; height: 140px; justify-content: space-between; padding-inline: var(--s2); color: var(--surf-green); opacity: 0.35; }
+.eq.backdrop i { flex: 1; width: auto; }
+@keyframes bounce { to { transform: scaleY(0.3); } }
+
+.logo { fill: none; stroke: var(--fiesta-red); stroke-width: 3; stroke-linecap: round; animation: wiggle 0.9s ease-in-out 0.3s; }
+@keyframes wiggle { 25% { transform: scaleY(1.5); } 50% { transform: scaleY(0.4); } 75% { transform: scaleY(1.2); } }
+
+@media (max-width: 1100px) {
+  .deco { display: none; }
+}
+@media (max-width: 720px) {
+  section { padding: var(--s6) var(--s3); }
+  .hero { padding: var(--s6) var(--s3); }
+  header { padding-inline: var(--s3); }
+  header nav { text-align: center; }
+  .tiles { grid-template-columns: 1fr; }
+  .trail { width: max-content; margin-inline: auto; }
+  .trail .across { display: none; }
+  .trail .down { display: block; left: 2px; top: 0; width: 60px; height: 100%; }
+  .path { grid-template-columns: 1fr; gap: var(--s4); }
+  .path li { flex-direction: row; }
+}
+@media (max-width: 440px) {
+  header .btn, nav .soon { display: none; }
+  .actions .btn { width: 100%; }
+  .hero p { font-size: 18px; }
+  h2 { font-size: 26px; }
+  .list li { padding-inline: var(--s3); }
+  .list p { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .trail svg { clip-path: none; }
+}

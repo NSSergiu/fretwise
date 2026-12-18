@@ -13,6 +13,13 @@
   --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 32px; --s6: 48px;
   --radius: 12px;
   --fast: 200ms ease-out;
+  /* Guitar finishes: the same in light and dark mode. */
+  --lake-blue: #2b5c9e;
+  --surf-green: #7cc4ae;
+  --fiesta-red: #e2483d;
+  --gold: #e8b64c;
+  --pickguard: #fbfaf7;
+  --tolex: #1a1a1a;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -60,11 +67,13 @@ header {
   border-bottom: 1px solid var(--line);
   background: var(--surface);
 }
-.brand { font-weight: 700; letter-spacing: -0.01em; }
+.brand { color: inherit; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
+nav a { margin-right: var(--s3); }
+nav a[aria-current] { color: var(--text); font-weight: 600; }
 nav { flex: 1; }
 nav a { color: var(--muted); text-decoration: none; white-space: nowrap; }
 
-main { max-width: 1180px; margin: 0 auto; padding: var(--s4) var(--s3) var(--s6); text-align: center; }
+main { max-width: 1900px; margin: 0 auto; padding: var(--s4) var(--s2) var(--s6); text-align: center; }
 
 #modes.segmented { display: inline-flex; gap: var(--s1); padding: var(--s1); border-radius: 999px; background: var(--line); }
 .segmented { display: flex; }
@@ -90,12 +99,23 @@ h1 { margin: var(--s4) 0 0; text-wrap: balance; font-size: clamp(32px, 6vw, 48px
 #feedback.bad { color: var(--bad); font-weight: 600; }
 
 /* Scrolls sideways on small screens so the frets stay big enough to tap. */
+footer { padding: 0 var(--s2) var(--s3); text-align: center; font-size: 14px; }
+footer a { color: var(--muted); }
+
 #board { overflow-x: auto; padding: var(--s1); }
-#board svg { display: block; width: 100%; }
-.hint { margin: var(--s1) 0 0; color: var(--muted); font-size: 14px; }
+#board svg { display: block; width: 100%; min-width: 1000px; }
+.sound { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s3); }
+.sound label { display: flex; align-items: center; gap: var(--s2); color: var(--muted); font-size: 14px; }
+.sound input { min-height: 44px; accent-color: var(--accent); }
 
 /* The instrument keeps its real materials in light and dark mode. */
 .binding { fill: #e6d9bc; }
+/* Maple is light, so it takes black inlays and a darker highlight. */
+.wood-maple .inlay { fill: #221a14; }
+.wood-maple .cell.asked .hit { fill: rgb(110 50 0 / 0.22); }
+.wood-maple .cell.off .hit { fill: rgb(40 24 8 / 0.55); }
+.wood-maple .cell.off.open .hit { fill: var(--bg); }
+.wood-maple .cell[role="button"]:focus-visible .hit { stroke: #1d1d1f; }
 .inlay { fill: url(#pearl); pointer-events: none; }
 .shadow { fill: #000; opacity: 0.35; }
 .winding { stroke: #000; stroke-opacity: 0.28; stroke-dasharray: 1.2 1.8; }
@@ -121,12 +141,24 @@ h1 { margin: var(--s4) 0 0; text-wrap: balance; font-size: clamp(32px, 6vw, 48px
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 @keyframes glow { 50% { stroke: var(--good); stroke-width: 10; stroke-opacity: 0.45; } }
 
+/* String buttons: a raised key with a checkbox, so they read as pressable. */
 .toggle .hit { fill: transparent; }
-.toggle circle { fill: transparent; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 4 3; }
-.toggle text { fill: var(--muted); font-size: 18px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
-.toggle[aria-checked="true"] circle { fill: var(--accent); stroke: var(--accent); stroke-dasharray: none; }
+.toggle .edge { fill: var(--line); }
+.toggle .cap { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.toggle .face { transition: transform var(--fast); }
+.toggle:hover .face { transform: translateY(-2px); }
+.toggle:hover .cap { stroke: var(--accent); stroke-width: 3; }
+.toggle:active .face { transform: translateY(3px); }
+.toggle .box { fill: transparent; stroke: var(--muted); stroke-width: 2; }
+.toggle .tick { fill: none; stroke: var(--on-accent); stroke-width: 3; opacity: 0; }
+.toggle text { fill: var(--muted); font-size: 21px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.toggle[aria-checked="true"] .edge { fill: color-mix(in srgb, var(--accent) 55%, #000); }
+.toggle[aria-checked="true"] .cap { fill: var(--accent); stroke: var(--accent); }
+.toggle[aria-checked="true"] .box { fill: transparent; stroke: var(--on-accent); }
+.toggle[aria-checked="true"] .tick { opacity: 1; }
 .toggle[aria-checked="true"] text { fill: var(--on-accent); }
-.toggle:focus-visible circle { stroke: var(--text); stroke-width: 3; }
+.toggle[aria-checked="true"]:hover .cap { stroke: var(--text); }
+.toggle:focus-visible .cap { stroke: var(--text); stroke-width: 3; }
 
 #options {
   display: flex;

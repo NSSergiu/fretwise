@@ -1,7 +1,8 @@
-import { LONG_NECK, SHORT_NECK, STRING_NAMES, noteName } from './theory.js';
+import { LONG_NECK, SHORT_NECK, STRING_NAMES, noteName, sampleName } from './theory.js';
 import { answerFind, answerName, newRound, noteOf, record } from './game.js';
 import { createFretboard } from './fretboard.js';
 import { load, save } from './storage.js';
+import { playEffect, playSample, setVolume } from './sound.js';
 
 const state = load();
 const { settings, stats } = state;
@@ -17,6 +18,11 @@ const name = (pc) => noteName(pc, settings.accidentals);
 function say(text, kind = '') {
   $('#feedback').textContent = text;
   $('#feedback').className = kind;
+}
+
+function playNote() {
+  const { string, fret } = round.position;
+  playSample(sampleName(string, fret));
 }
 
 function showStats() {
@@ -39,6 +45,7 @@ function next() {
     board.mark(string, fret, 'target', '?');
     say(`${STRING_NAMES[string]} string, fret ${fret}`);
   }
+  playNote();
 }
 
 function finish(message) {
@@ -51,14 +58,15 @@ function pickCell(string, fret) {
   if (locked || settings.mode !== 'find') return;
   const result = answerFind(round, string, fret);
   record(stats, result, round);
+  playEffect(result === 'done');
   const note = noteOf(string, fret);
   if (result === 'wrong') {
     board.mark(string, fret, 'wrong', '✕');
     const where = `on the ${STRING_NAMES[string]} string`;
-    say(note === round.note ? `✕ That is ${name(note)}, but ${where}` : `✕ That is ${name(note)} ${where}`, 'bad');
+    say(`✕ Incorrect. That is ${name(note)}${note === round.note ? ', but' : ''} ${where}`, 'bad');
   } else {
     board.mark(string, fret, 'correct', '✓');
-    finish(`✓ ${name(note)}, fret ${fret}`);
+    finish(`✓ Correct! ${name(note)}, fret ${fret}`);
   }
   showStats();
   save(state);
@@ -68,14 +76,15 @@ function pickNote(pc, button) {
   if (locked) return;
   const result = answerName(round, pc);
   record(stats, result, round);
+  playEffect(result === 'done');
   if (result === 'done') {
     button.className = 'correct';
     const { string, fret } = round.position;
     board.mark(string, fret, 'correct', '✓');
-    finish(`✓ Yes, ${name(pc)}`);
+    finish(`✓ Correct! It is ${name(pc)}`);
   } else {
     button.className = 'wrong';
-    say(`✕ Not ${name(pc)}, try again`, 'bad');
+    say(`✕ Incorrect. Not ${name(pc)}, try again`, 'bad');
   }
   showStats();
   save(state);
@@ -123,9 +132,18 @@ function fillForm() {
   form.to.value = settings.to;
   form.accidentals.value = settings.accidentals;
   form.neck.value = maxFret();
+  form.wood.value = settings.wood;
+  form.markers.value = settings.markers;
   form.hand.value = settings.leftHanded ? 'left' : 'right';
   $(`input[name="mode"][value="${settings.mode}"]`).checked = true;
 }
+
+$('#replay').addEventListener('click', playNote);
+$('#volume').addEventListener('input', (event) => {
+  settings.volume = Number(event.target.value);
+  setVolume(settings.volume);
+  save(state);
+});
 
 form.addEventListener('change', (event) => {
   // Moving one end of the range past the other drags the other along.
@@ -135,6 +153,8 @@ form.addEventListener('change', (event) => {
   settings.from = Number(form.from.value);
   settings.to = Number(form.to.value);
   settings.accidentals = form.accidentals.value;
+  settings.wood = form.wood.value;
+  settings.markers = form.markers.value;
   settings.leftHanded = form.hand.value === 'left';
   if (event.target.name === 'neck') {
     const wasFull = settings.to === maxFret();
@@ -154,6 +174,8 @@ $('#modes').addEventListener('change', (event) => {
   apply();
 });
 
+$('#volume').value = settings.volume;
+setVolume(settings.volume);
 fillForm();
 showStats();
 apply();

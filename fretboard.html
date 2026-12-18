@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101013" media="(prefers-color-scheme: dark)">
+  <title>Guitar Theory: learn the fretboard</title>
+  <meta name="description" content="Free games for learning the notes on the guitar fretboard.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%235b4bd5'/></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./">Guitar Theory</a>
+    <nav aria-label="Sections"><a href="./">Home</a> <a href="fretboard.html" aria-current="page">Fretboard Notes</a></nav>
+  </header>
+
+  <main>
+    <fieldset id="modes" class="segmented">
+      <legend class="sr-only">Game mode</legend>
+      <label><input type="radio" name="mode" value="find"><span>Find the note</span></label>
+      <label><input type="radio" name="mode" value="name"><span>Name the note</span></label>
+    </fieldset>
+
+    <h1 id="prompt" aria-live="polite"></h1>
+    <div class="sound">
+      <button type="button" id="replay">▶ Hear the note</button>
+      <label>Volume <input type="range" id="volume" min="0" max="100"></label>
+    </div>
+    <p id="feedback" role="status"></p>
+    <div id="board"></div>
+    <dl class="stats">
+      <div><dt>Score</dt><dd id="score">0</dd></div>
+      <div><dt>Streak</dt><dd id="streak">0</dd></div>
+      <div><dt>Best streak</dt><dd id="best">0</dd></div>
+    </dl>
+    <div id="answers" role="group" aria-label="Answers" hidden></div>
+
+    <form id="options" aria-label="Game options">
+      <fieldset class="segmented"><legend>Fretboard wood</legend>
+        <label><input type="radio" name="wood" value="rosewood"><span>Rosewood</span></label>
+        <label><input type="radio" name="wood" value="ebony"><span>Ebony</span></label>
+        <label><input type="radio" name="wood" value="maple"><span>Maple</span></label>
+      </fieldset>
+      <fieldset class="segmented"><legend>Fret markers</legend>
+        <label><input type="radio" name="markers" value="dots"><span>Dots</span></label>
+        <label><input type="radio" name="markers" value="trapezoid"><span>Trapezoids</span></label>
+      </fieldset>
+      <fieldset class="segmented"><legend>Note names</legend>
+        <label><input type="radio" name="accidentals" value="both"><span>Both</span></label>
+        <label><input type="radio" name="accidentals" value="sharps"><span>Sharps ♯</span></label>
+        <label><input type="radio" name="accidentals" value="flats"><span>Flats ♭</span></label>
+      </fieldset>
+      <fieldset class="segmented"><legend>Neck length</legend>
+        <label><input type="radio" name="neck" value="12"><span>12 frets</span></label>
+        <label><input type="radio" name="neck" value="24"><span>24 frets</span></label>
+      </fieldset>
+      <fieldset class="range"><legend>Practise frets</legend>
+        <select name="from" aria-label="From fret"></select> to <select name="to" aria-label="To fret"></select>
+      </fieldset>
+      <fieldset class="segmented"><legend>Hand</legend>
+        <label><input type="radio" name="hand" value="right"><span>Right</span></label>
+        <label><input type="radio" name="hand" value="left"><span>Left</span></label>
+      </fieldset>
+    </form>
+
+    <noscript>This game needs JavaScript.</noscript>
+  </main>
+
+  <footer><a href="sounds/CREDITS.md">Sound credits</a></footer>
+</body>
+</html>

@@ -12,7 +12,7 @@ test('positions stay inside the chosen strings and frets', () => {
 });
 
 test('find round wants the note on the asked string', () => {
-  const two = { mode: 'find', strings: [0, 1], from: 0, to: 22 };
+  const two = { mode: 'find', strings: [0, 1], from: 0, to: 24 };
   const round = newRound(two, undefined, () => 0); // E on the low E string
   assert.equal(round.position.string, 0);
   assert.equal(answerFind(round, 1, 7), 'wrong'); // right note, wrong string
@@ -42,13 +42,18 @@ test('score and streak', () => {
 
 test('bad saved data falls back to safe settings', () => {
   const { settings: s, stats } = sanitize({
-    settings: { mode: 'x', strings: [9], from: 20, to: 3 },
+    settings: { mode: 'x', wood: 'maple', extended: false, strings: [9], from: 20, to: 3 },
     stats: { score: -1, best: 'lots' },
   });
   assert.deepEqual(s.strings, [0, 1, 2, 3, 4, 5]);
   assert.deepEqual([s.mode, s.from, s.to], ['find', 0, 3]);
   assert.deepEqual(stats, { score: 0, streak: 0, best: 0 });
   assert.deepEqual(sanitize(null), sanitize());
-  assert.equal(sanitize({ settings: { extended: true } }).settings.to, 22);
-  assert.equal(sanitize({ settings: { to: 22 } }).settings.to, 12);
+  assert.equal(sanitize({ settings: { volume: 0 } }).settings.volume, 0);
+  assert.equal(sanitize({ settings: { volume: 500 } }).settings.volume, 80);
+  assert.equal(sanitize().settings.to, 24);
+  assert.equal(sanitize({ settings: { extended: false, wood: 'maple', to: 22 } }).settings.to, 12);
+  assert.equal(sanitize({ settings: { extended: true, to: 22 } }).settings.to, 24); // old save
+  assert.equal(sanitize({ settings: { wood: 'ebony', to: 5 } }).settings.to, 5);
+  assert.equal(sanitize({ settings: { wood: 'pine', markers: 'x' } }).settings.wood, 'rosewood');
 });

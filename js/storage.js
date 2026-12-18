@@ -12,16 +12,19 @@ export function sanitize(data) {
   const strings = Array.isArray(s.strings)
     ? [0, 1, 2, 3, 4, 5].filter((n) => s.strings.includes(n))
     : [];
-  const extended = s.extended === true;
+  const extended = s.extended !== false; // 24 frets unless 12 was chosen
   const max = extended ? LONG_NECK : SHORT_NECK;
   const from = int(s.from, max, 0);
-  const to = int(s.to, max, max);
+  const to = s.wood ? int(s.to, max, max) : max;
   return {
     settings: {
       mode: pick(s.mode, ['find', 'name']),
       accidentals: pick(s.accidentals, ['both', 'sharps', 'flats']),
       leftHanded: s.leftHanded === true,
       extended,
+      wood: pick(s.wood, ['rosewood', 'ebony', 'maple']),
+      markers: pick(s.markers, ['dots', 'trapezoid']),
+      volume: int(s.volume, 100, 80),
       strings: strings.length ? strings : [0, 1, 2, 3, 4, 5],
       from: Math.min(from, to),
       to: Math.max(from, to),

@@ -4,6 +4,11 @@ Free games for learning the music theory guitar players need, starting with the 
 
 Live site (once GitHub Pages is enabled): https://nssergiu.github.io/Guitar-theory/
 
+## Pages
+
+- `index.html`: the home page (lessons and future games are placeholders).
+- `fretboard.html`: the Fretboard Notes game.
+
 ## Run locally
 
 ```sh
@@ -12,3 +17,9 @@ node --test                   # run the tests
 ```
 
 No build step and no dependencies.
+
+## Credits
+
+Headline font: Bricolage Grotesque, see [fonts/OFL.txt](fonts/OFL.txt) (SIL OFL 1.1).
+
+Guitar samples: see [sounds/CREDITS.md](sounds/CREDITS.md) (CC BY 3.0).
