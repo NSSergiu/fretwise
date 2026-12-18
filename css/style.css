@@ -36,6 +36,8 @@
   }
 }
 
+/* Same width with or without a scrollbar, so pages don't shift sideways. */
+html { scrollbar-gutter: stable; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body {
@@ -69,7 +71,6 @@ header {
 }
 .brand { color: inherit; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
 nav a { margin-right: var(--s3); }
-nav a[aria-current] { color: var(--text); font-weight: 600; }
 nav { flex: 1; }
 nav a { color: var(--muted); text-decoration: none; white-space: nowrap; }
 

@@ -1,12 +1,6 @@
-/* Home page only; tokens and base styles come from style.css. */
-@font-face {
-  font-family: "Bricolage";
-  src: url("../fonts/BricolageGrotesque.woff2") format("woff2");
-  font-weight: 200 800;
-  font-display: swap;
-}
+/* Home page only; tokens and base styles come from style.css, the header from header.css. */
 html { scroll-behavior: smooth; }
-h1, h2, h3, .brand, .btn { font-family: "Bricolage", system-ui, sans-serif; }
+h1, h2, h3 { font-family: "Bricolage", system-ui, sans-serif; }
 main { max-width: none; padding: 0; text-align: left; }
 section { padding: var(--s6) var(--s4); }
 .wrap { max-width: 1080px; margin: 0 auto; }
@@ -15,38 +9,9 @@ h2 { margin: 0 0 var(--s2); font-size: clamp(32px, 4.5vw, 48px); font-weight: 80
 h3 { margin: 0; font-size: 22px; line-height: 1.2; }
 p { margin: var(--s2) 0; }
 
-header { justify-content: space-between; }
-.brand { display: flex; align-items: center; gap: var(--s2); font-size: 20px; }
-header nav { text-align: right; }
-nav a { display: inline-block; padding: var(--s2) 0; font-weight: 600; }
 
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s3); margin-top: var(--s4); }
 
-/* Chunky button: the solid bottom edge sinks when pressed. */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s2);
-  min-height: 52px;
-  padding: 0 var(--s4);
-  border: 2px solid var(--tolex);
-  border-radius: 16px;
-  background: var(--gold);
-  box-shadow: 0 5px 0 var(--tolex);
-  color: var(--tolex);
-  font-size: 18px;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: transform 250ms cubic-bezier(.34, 1.56, .64, 1), box-shadow 250ms;
-}
-.btn:hover { transform: translateY(-3px); box-shadow: 0 8px 0 var(--tolex); }
-.btn:active { transform: translateY(5px); box-shadow: none; transition-duration: 50ms; }
-.btn.plain { background: var(--pickguard); }
-.btn.small { min-height: 44px; padding: 0 var(--s3); font-size: 16px; box-shadow: 0 3px 0 var(--tolex); }
-.btn[aria-disabled="true"] { cursor: default; transform: none; box-shadow: 0 5px 0 var(--tolex); }
-.soon { padding: 0 var(--s2); border-radius: 999px; background: var(--tolex); color: var(--pickguard); font-size: 13px; }
 
 section { position: relative; overflow: hidden; }
 section > .wrap { position: relative; }
@@ -138,8 +103,6 @@ h2 { text-align: center; }
 .eq.backdrop i { flex: 1; width: auto; }
 @keyframes bounce { to { transform: scaleY(0.3); } }
 
-.logo { fill: none; stroke: var(--fiesta-red); stroke-width: 3; stroke-linecap: round; animation: wiggle 0.9s ease-in-out 0.3s; }
-@keyframes wiggle { 25% { transform: scaleY(1.5); } 50% { transform: scaleY(0.4); } 75% { transform: scaleY(1.2); } }
 
 @media (max-width: 1100px) {
   .deco { display: none; }
@@ -147,8 +110,6 @@ h2 { text-align: center; }
 @media (max-width: 720px) {
   section { padding: var(--s6) var(--s3); }
   .hero { padding: var(--s6) var(--s3); }
-  header { padding-inline: var(--s3); }
-  header nav { text-align: center; }
   .tiles { grid-template-columns: 1fr; }
   .trail { width: max-content; margin-inline: auto; }
   .trail .across { display: none; }
@@ -157,7 +118,6 @@ h2 { text-align: center; }
   .path li { flex-direction: row; }
 }
 @media (max-width: 440px) {
-  header .btn, nav .soon { display: none; }
   .actions .btn { width: 100%; }
   .hero p { font-size: 18px; }
   h2 { font-size: 26px; }
