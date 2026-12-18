@@ -1,0 +1,17 @@
+# Claude Code personal settings
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# graphify output
+graphify-out/
+
+# OS / editor
+.DS_Store
+*.swp
+.vscode/
+.idea/
