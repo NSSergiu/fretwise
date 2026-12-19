@@ -13,27 +13,54 @@
   --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 32px; --s6: 48px;
   --radius: 12px;
   --fast: 200ms ease-out;
-  /* Guitar finishes: the same in light and dark mode. */
-  --lake-blue: #2b5c9e;
-  --surf-green: #7cc4ae;
-  --fiesta-red: #e2483d;
-  --gold: #e8b64c;
+  /* Colour bands. The default finish is Lake Placid Blue; the others follow. */
+  --band: #2b5c9e;
+  --on-band: #fbfaf7;
+  --hero: var(--band);
+  --band-2: #7cc4ae;
+  --on-band-2: #1a1a1a;
+  --hot: #e2483d;
+  --cta: #e8b64c;
   --pickguard: #fbfaf7;
   --tolex: #1a1a1a;
+  --swatch: var(--band);
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #101013;
-    --surface: #1c1c20;
-    --text: #f5f5f7;
-    --muted: #a6a6ad;
-    --line: #38383f;
-    --accent: #86c5ee;
-    --on-accent: #0b1a24;
-    --good: #55d17a;
-    --bad: #ff8a80;
-    --on-state: #101013;
-  }
+
+/* Guitar finishes, picked in the header (js/header.js). Each one restyles the whole site. */
+:root[data-finish="sunburst"] {
+  --bg: #f7eedb; --surface: #fffaf0; --text: #2a1408; --muted: #6e5240; --line: #e0cfae;
+  --accent: #9a4214; --on-accent: #fff4dc;
+  --band: #3a1c0c; --on-band: #fff4dc;
+  --hero: radial-gradient(ellipse 75% 130% at 50% 100%, #f6c048 0%, #e08a22 25%, #9a4214 52%, #3a1c0c 82%);
+  --band-2: #e9a23b; --on-band-2: #2a1408;
+  --hot: #d8492f; --cta: #f6c048; --pickguard: #fff4dc; --tolex: #2a1408;
+  --swatch: radial-gradient(circle at 50% 60%, #f6c048 0 20%, #e08a22 40%, #9a4214 62%, #3a1c0c 80%);
+}
+:root[data-finish="goldtop"] {
+  --bg: #f7f1e3; --surface: #fffdf6; --text: #2b1a10; --muted: #6b5a44; --line: #e4d8bb;
+  --accent: #5a2416; --on-accent: #f3e6c4;
+  --band: #b8943a; --on-band: #2b1a10;
+  --hero: linear-gradient(180deg, #b8943a, #e6c870 45%, #b8943a);
+  --band-2: #5a2416; --on-band-2: #f3e6c4;
+  --hot: #d9553a; --cta: #f3e6c4; --pickguard: #fffaf0; --tolex: #2b1a10;
+  --swatch: linear-gradient(160deg, #e6c870, #a9832e);
+}
+:root[data-finish="olympic"] {
+  --bg: #f8f5ee; --surface: #ffffff; --text: #3b2116; --muted: #7a6152; --line: #e6ddcc;
+  --accent: #7a3a1d; --on-accent: #ffffff;
+  --band: #ece6d6; --on-band: #3b2116;
+  --band-2: #7a3a1d; --on-band-2: #f8f3e6;
+  --hot: #d9603f; --cta: #e0a868; --pickguard: #fffdf8; --tolex: #3b2116;
+}
+:root[data-finish="black"] {
+  --bg: #1d1a17; --surface: #141414; --text: #efe6cf; --muted: #a89f8b; --line: #34302a;
+  --accent: #d4af37; --on-accent: #141414;
+  --good: #55d17a; --bad: #ff8a80; --on-state: #101013;
+  --band: #0b0b0b; --on-band: #efe6cf;
+  --band-2: #efe6cf; --on-band-2: #141414;
+  --hot: #c0392b; --cta: #d4af37; --pickguard: #efe6cf; --tolex: #0a0a0a;
+  color-scheme: dark;
 }
 
 /* Same width with or without a scrollbar, so pages don't shift sideways. */
@@ -70,45 +97,33 @@ header {
   background: var(--surface);
 }
 .brand { color: inherit; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
-nav a { margin-right: var(--s3); }
-nav { flex: 1; }
-nav a { color: var(--muted); text-decoration: none; white-space: nowrap; }
 
 main { max-width: 1900px; margin: 0 auto; padding: var(--s4) var(--s2) var(--s6); text-align: center; }
 
-#modes.segmented { display: inline-flex; gap: var(--s1); padding: var(--s1); border-radius: 999px; background: var(--line); }
 .segmented { display: flex; }
 .segmented label { position: relative; }
 .segmented input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .segmented span {
   display: flex;
   align-items: center;
-  min-height: 44px;
   justify-content: center;
   min-width: 44px;
+  min-height: 44px;
   padding: 0 var(--s3);
   border-radius: 999px;
   pointer-events: none;
   transition: background var(--fast);
 }
-.segmented input:checked + span { background: var(--surface); font-weight: 600; box-shadow: 0 1px 4px rgb(0 0 0 / 0.15); }
 .segmented input:focus-visible + span { outline: 3px solid var(--accent); }
 
-h1 { margin: var(--s4) 0 0; text-wrap: balance; font-size: clamp(32px, 6vw, 48px); line-height: 1.15; letter-spacing: -0.025em; }
-#feedback { min-height: 1.5em; margin: var(--s2) 0 var(--s4); color: var(--muted); }
-#feedback.good { color: var(--good); font-weight: 600; }
-#feedback.bad { color: var(--bad); font-weight: 600; }
-
-/* Scrolls sideways on small screens so the frets stay big enough to tap. */
+h1 { margin: var(--s4) 0 0; text-wrap: balance; }
+#feedback { min-height: 1.5em; }
 footer { padding: 0 var(--s2) var(--s3); text-align: center; font-size: 14px; }
 footer a { color: var(--muted); }
 
+/* Scrolls sideways on small screens so the frets stay big enough to tap. */
 #board { overflow-x: auto; padding: var(--s1); }
 #board svg { display: block; width: 100%; min-width: 1000px; }
-.sound { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s3); }
-.sound label { display: flex; align-items: center; gap: var(--s2); color: var(--muted); font-size: 14px; }
-.sound input { min-height: 44px; accent-color: var(--accent); }
-
 /* The instrument keeps its real materials in light and dark mode. */
 .binding { fill: #e6d9bc; }
 /* Maple is light, so it takes black inlays and a darker highlight. */
@@ -161,17 +176,6 @@ footer a { color: var(--muted); }
 .toggle[aria-checked="true"]:hover .cap { stroke: var(--text); }
 .toggle:focus-visible .cap { stroke: var(--text); stroke-width: 3; }
 
-#options {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--s3) var(--s5);
-  margin-top: var(--s4);
-  padding-top: var(--s4);
-  border-top: 1px solid var(--line);
-}
-#options legend { margin: 0 auto var(--s1); color: var(--muted); font-size: 14px; }
-
 #answers { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--s2); max-width: 600px; margin: var(--s4) auto 0; }
 #answers button { min-height: 52px; padding: 0 var(--s1); }
 #answers .correct { border-color: var(--good); background: var(--good); color: var(--on-state); }
@@ -179,15 +183,244 @@ footer a { color: var(--muted); }
 #answers .wrong { border-color: var(--bad); background: var(--bad); color: var(--on-state); }
 #answers .wrong::before { content: "✕ "; }
 
-.stats { display: flex; justify-content: center; gap: var(--s5); margin: var(--s2) 0 0; }
-.stats div { display: flex; align-items: baseline; gap: var(--s2); }
-.stats dt { color: var(--muted); font-size: 14px; }
-.stats dd { margin: 0; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stats { display: flex; justify-content: center; margin: 0; }
+.stats div { display: flex; }
+.stats dt { font-size: 14px; }
+.stats dd { margin: 0; }
+
+/* Game page: the neck lies on a band stage, the settings sit in the second band. */
+.game main { max-width: none; padding: 0; }
+.game h1, .game h2 { font-family: "Bricolage", system-ui, sans-serif; font-weight: 800; }
+
+/* The stage keeps the same colours in light and dark mode. */
+.stage {
+  --bg: var(--band);
+  --surface: var(--pickguard);
+  --muted: var(--on-band);
+  --text: var(--on-band);
+  --line: var(--tolex);
+  --accent: var(--cta);
+  --on-accent: var(--tolex);
+  --good: #176c31;
+  --bad: #b3261e;
+  --on-state: #fff;
+  position: relative;
+  overflow: hidden;
+  padding: var(--s4) var(--s3) var(--s5);
+  background: var(--hero);
+  color: var(--on-band);
+}
+.stage > :not(.deco) { position: relative; }
+.stage :focus-visible, .game footer :focus-visible { outline-color: var(--on-band); }
+
+.game .pill.segmented {
+  display: inline-flex;
+  padding: var(--s1);
+  gap: var(--s1);
+  border: 2px solid var(--tolex);
+  border-radius: 999px;
+  background: var(--pickguard);
+  box-shadow: 0 5px 0 var(--tolex);
+  color: var(--tolex);
+  font: 700 18px "Bricolage", system-ui, sans-serif;
+}
+.setup .segmented { justify-content: center; gap: var(--s2); }
+.setup .segmented span { border: 2px solid var(--tolex); background: var(--pickguard); box-shadow: 0 4px 0 var(--tolex); color: var(--tolex); }
+.setup .segmented input:checked + span { transform: translateY(2px); box-shadow: 0 2px 0 var(--tolex); }
+.game .segmented input:checked + span { background: var(--cta); color: var(--tolex); box-shadow: inset 0 0 0 2px var(--tolex); font-weight: 700; }
+
+.game h1 { margin-top: var(--s3); font-size: clamp(34px, 5vw, 60px); line-height: 1.05; letter-spacing: -0.03em; }
+.stage #feedback { width: fit-content; max-width: 100%; margin: var(--s2) auto; min-height: 36px; padding: var(--s1) var(--s3); border-radius: 999px; font-weight: 600; }
+.stage #feedback:not(:empty) { background: var(--pickguard); color: var(--tolex); }
+.stage #feedback.good { color: var(--good); animation: pop 250ms ease-out; }
+.stage #feedback.bad { color: var(--bad); }
+@keyframes pop { 50% { scale: 1.08; } }
+.stage #replay { margin-top: var(--s1); }
+
+.stage #board { max-width: 1900px; margin: var(--s2) calc(var(--s2) - var(--s3)) 0; }
+.stage .fret-number { fill: var(--on-band); }
+.stage .fret-number.marker { fill: var(--cta); }
+.stage .cell.off.open .hit { fill: var(--band); }
+.stage .cell.correct circle { fill: var(--good); }
+.stage .toggle .cap { stroke: var(--tolex); }
+.stage .toggle .edge { fill: var(--tolex); }
+.stage .toggle text { fill: var(--tolex); }
+.stage .toggle .box { stroke: var(--tolex); }
+.stage .toggle:focus-visible .cap { stroke: var(--pickguard); stroke-width: 4; }
+.stage .toggle:hover .cap { stroke-width: 3; }
+.stage .segmented input:focus-visible + span { outline-color: var(--tolex); }
+
+.game #answers { max-width: 640px; gap: var(--s3) var(--s2); margin-top: var(--s3); }
+.game #answers button {
+  border: 2px solid var(--tolex);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--tolex);
+  color: var(--tolex);
+  font: 700 18px "Bricolage", system-ui, sans-serif;
+  transition: transform var(--fast), box-shadow var(--fast);
+}
+.game #answers button:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--tolex); }
+.game #answers button:active { transform: translateY(4px); box-shadow: none; }
+.game #answers button.correct { background: var(--good); color: #fff; }
+.game #answers button.wrong { background: var(--bad); color: #fff; }
+
+.stage .stats { flex-wrap: wrap; gap: var(--s3); margin-top: var(--s3); }
+.stage .stats div {
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 0;
+  width: 136px;
+  padding: var(--s2);
+  border: 2px solid var(--tolex);
+  border-radius: 18px;
+  background: var(--cta);
+  box-shadow: 0 5px 0 var(--tolex);
+  color: var(--tolex);
+}
+.stage .stats div:nth-child(2) { background: var(--hot); }
+.stage .stats div:nth-child(3) { background: var(--band-2); }
+.stage .stats div:nth-child(3), .stage .stats div:nth-child(3) dt { color: var(--on-band-2); }
+.stage .stats dt { color: var(--tolex); font-weight: 700; }
+.stage .stats dd { font: 800 34px/1.1 "Bricolage", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+
+.setup {
+  --accent: var(--on-band-2);
+  padding: var(--s5) var(--s3);
+  background: var(--band-2);
+  color: var(--on-band-2);
+  font-size: 19px;
+}
+.setup h2 { margin: 0 0 var(--s4); font-size: clamp(30px, 4vw, 44px); line-height: 1.1; }
+/* One grid for both groups, so every setting sits in a column with the ones below it. */
+.setup #options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(max-content, 1fr));
+  align-items: start;
+  gap: var(--s4) var(--s3);
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.setup #options fieldset { min-width: 0; }
+.setup #options legend { width: 100%; margin-bottom: var(--s2); text-align: center; color: var(--on-band-2); font-size: 21px; font-weight: 700; }
+.setup h3 { grid-column: 1 / -1; margin: 0; font-size: 27px; }
+.setup h3 ~ h3 { margin-top: var(--s4); }
+.setup .segmented { flex-wrap: nowrap; }
+.setup .segmented span { min-height: 48px; padding: 0 12px; white-space: nowrap; }
+.setup .range { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s2); }
+.setup .range select { min-height: 48px; border: 2px solid var(--tolex); box-shadow: 0 4px 0 var(--tolex); background: var(--pickguard); color: var(--tolex); }
+.setup select[name="instrument"], .setup select[name="tuning"] { width: 100%; max-width: 250px; }
+.setup select[name="from"], .setup select[name="to"] { width: 104px; }
+#string-pitches { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: var(--s2) var(--s1); width: 100%; max-width: 250px; margin-top: var(--s1); }
+.setup #string-pitches select { min-width: 0; min-height: 44px; padding: 0 var(--s1); }
+@media (max-width: 1260px) {
+  .setup #options { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 640px; }
+}
+@media (max-width: 620px) {
+  .setup #options { grid-template-columns: minmax(0, 1fr); }
+}
+
+.game footer { padding: var(--s4) var(--s2); background: var(--band); }
+.game footer { color: var(--on-band); }
+.game footer a:not(.btn) { color: var(--on-band); }
 
 @media (max-width: 480px) {
+  .game #answers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stage .stats { gap: var(--s2); }
+  .stage .stats div { width: calc(33.333% - var(--s2)); }
+  .stage .stats dt { font-size: 12px; }
+}
+
+.side-dot { fill: #221a14; }
+
+/* Scales page: pickers above the neck, facts below it. */
+.game #keys.segmented { flex-wrap: wrap; justify-content: center; border-radius: 28px; }
+#keys span { min-width: 52px; padding: 0 var(--s2); }
+.picker { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s3); margin-top: var(--s4); }
+.picker select { min-height: 52px; border: 2px solid var(--tolex); border-radius: 999px; box-shadow: 0 5px 0 var(--tolex); color: var(--tolex); font: 700 18px "Bricolage", system-ui, sans-serif; }
+.picker option, .picker optgroup { background: var(--pickguard); color: var(--tolex); }
+.cell.root .dot, .cell.scale .dot { opacity: 1; }
+.cell.scale circle, .cell.faint circle { fill: var(--dot, var(--pickguard)); stroke: var(--tolex); }
+.cell.root circle { fill: var(--dot, var(--pickguard)); stroke: var(--tolex); stroke-width: 5; }
+.cell.root text, .cell.scale text, .cell.faint text { fill: var(--tolex); }
+.setup .hint, #palette, #intervals { grid-column: 1 / -1; }
+.setup .hint { margin: 0; }
+#palette, #intervals { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); }
+#palette input { appearance: none; width: 44px; height: 44px; margin: 0; border: 2px solid var(--tolex); border-radius: 50%; box-shadow: 0 4px 0 var(--tolex); cursor: pointer; }
+#palette input:checked { border-width: 5px; transform: translateY(2px); box-shadow: 0 2px 0 var(--tolex); }
+#intervals button { min-width: 56px; min-height: 48px; padding: 0 var(--s2); border: 2px solid var(--tolex); background: var(--pickguard); box-shadow: 0 4px 0 var(--tolex); color: var(--tolex); font-weight: 700; }
+#intervals button[aria-pressed="true"] { transform: translateY(2px); box-shadow: 0 2px 0 var(--tolex); }
+#intervals .absent { border-style: dashed; }
+.facts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s3); margin: var(--s3) 0 0; }
+.facts div { min-width: 240px; max-width: 100%; padding: var(--s2) var(--s4); border: 2px solid var(--tolex); border-radius: 18px; background: var(--cta); box-shadow: 0 5px 0 var(--tolex); color: var(--tolex); }
+.facts dt { font-size: 14px; font-weight: 700; }
+.facts dd { margin: 0; font: 800 24px/1.3 "Bricolage", system-ui, sans-serif; }
+
+/* Volume lives in a corner button, so it is at hand without unbalancing the stage. */
+#volume-button, #volume-pop {
+  position: fixed;
+  right: var(--s3);
+  border: 2px solid var(--tolex);
+  background: var(--pickguard);
+  box-shadow: 0 4px 0 var(--tolex);
+  color: var(--tolex);
+}
+#volume-button { bottom: var(--s3); z-index: 2; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border-radius: 50%; }
+#volume-button:hover { background: var(--cta); }
+/* Keeps focused controls from scrolling under the corner button. */
+html:has(body.game) { scroll-padding-bottom: 96px; }
+#volume-button path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#volume-pop { inset: auto var(--s3) 88px auto; margin: 0; padding: var(--s2) var(--s3); border-radius: 16px; font-weight: 700; }
+#volume-pop label { display: flex; align-items: center; gap: var(--s2); }
+#volume-pop input { min-height: 44px; accent-color: var(--tolex); }
+@media (max-width: 480px) {
   header { gap: var(--s2); padding-inline: var(--s3); }
-  nav { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
+}
+
+/* The picked chord, sitting on top of the neck it describes. */
+#chordbar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s2) var(--s4); width: fit-content; max-width: 100%; margin: var(--s2) auto 0; padding: var(--s2) var(--s3); border: 2px solid var(--tolex); border-radius: 24px; background: var(--pickguard); box-shadow: 0 5px 0 var(--tolex); color: var(--tolex); scroll-margin-top: var(--s2); }
+#chordbar[hidden] { display: none; }
+#chordbar p { margin: 0; }
+#chordbar strong { font: 800 34px/1.1 "Bricolage", system-ui, sans-serif; margin-right: var(--s2); }
+#chord-notes { font-weight: 700; }
+#chord-degrees { margin-left: var(--s2); opacity: 0.7; }
+.shapes { display: flex; align-items: center; gap: var(--s2); }
+.shapes p { display: grid; min-width: 150px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#chordbar button, #chords button { min-height: 44px; border: 2px solid var(--tolex); background: var(--cta); box-shadow: 0 4px 0 var(--tolex); color: var(--tolex); font-weight: 700; cursor: pointer; }
+.shapes button { min-width: 44px; padding: 0; font-size: 26px; }
+#chordbar button:disabled { opacity: 0.4; cursor: default; }
+#chords-title { margin: var(--s5) 0 0; font-size: clamp(30px, 4vw, 44px); line-height: 1.1; }
+.stage .hint { margin: var(--s1) 0 var(--s3); }
+#chords { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--s3) var(--s2); }
+#chords section { display: flex; flex-direction: column; gap: var(--s2); width: 128px; }
+#chords h3 { margin: 0; font: 800 28px/1.2 "Bricolage", system-ui, sans-serif; }
+#chords p { margin: 0; }
+#chords button { padding: 0 var(--s1); background: var(--pickguard); }
+#chords button[aria-pressed="true"] { transform: translateY(2px); box-shadow: 0 2px 0 var(--tolex); background: var(--cta); }
+.shapes[hidden] { display: none; }
+#show-scale { padding: 0 var(--s3); }
+#neck-view { flex-wrap: wrap; justify-content: center; max-width: 100%; margin: 0; border-radius: 24px; box-shadow: none; }
+#neck-view span { white-space: nowrap; }
+/* Scale notes outside the chord stay on the neck as a faded map. */
+.cell.faint .dot { opacity: 0.4; }
+/* The numeral sits on its own line above the note, set like the scale's degree it is. */
+#chords .numeral { display: block; font-size: 22px; font-style: italic; color: var(--cta); }
+#chord-numeral { margin-right: var(--s1); font: italic 800 24px/1 "Bricolage", system-ui, sans-serif; color: var(--accent); }
+
+/* Chords page: one plate with a row of keys per chord family, like a pedalboard. */
+#types { display: grid; grid-template-columns: max-content 1fr; width: min(100%, 960px); margin: 0 auto; padding: var(--s2) var(--s4); border: 2px solid var(--tolex); border-radius: 24px; background: var(--pickguard); box-shadow: 0 6px 0 var(--tolex); color: var(--tolex); text-align: left; }
+#types section { display: contents; }
+#types h3 { margin: 0; padding: var(--s3) var(--s4) var(--s3) 0; font: 800 22px/48px "Bricolage", system-ui, sans-serif; }
+#types section > div { display: flex; flex-wrap: wrap; gap: var(--s2); padding: var(--s3) 0; }
+#types section + section > * { border-top: 2px dashed rgb(26 26 26 / 0.2); }
+#types button { min-width: 64px; min-height: 48px; padding: 0 var(--s2); border: 2px solid var(--tolex); background: var(--surface); box-shadow: 0 4px 0 var(--tolex); color: var(--tolex); font: 700 18px "Bricolage", system-ui, sans-serif; cursor: pointer; }
+#types button:hover { background: #fff4d6; }
+#types button[aria-pressed="true"] { transform: translateY(2px); box-shadow: 0 2px 0 var(--tolex); background: var(--cta); }
+#types :focus-visible { outline-color: var(--tolex); }
+@media (max-width: 640px) {
+  #types { grid-template-columns: 1fr; padding-inline: var(--s3); }
+  #types h3 { padding-bottom: 0; line-height: 1.2; }
+  #types section > div { padding-top: var(--s2); border-top: none; }
 }

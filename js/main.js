@@ -1,32 +1,44 @@
-import { LONG_NECK, SHORT_NECK, STRING_NAMES, noteName, sampleName } from './theory.js';
-import { answerFind, answerName, newRound, noteOf, record } from './game.js';
+import { INSTRUMENTS, noteName, sampleName, stringName } from './theory.js';
+import { answerFind, answerName, newRound, noteOf, record, stillValid } from './game.js';
 import { createFretboard } from './fretboard.js';
 import { load, save } from './storage.js';
 import { playEffect, playSample, setVolume } from './sound.js';
+import { createSetup, maxFret, toggleString } from './setup.js';
 
 const state = load();
 const { settings, stats } = state;
 const $ = (selector) => document.querySelector(selector);
-const form = $('#options');
 let board;
 let round;
 let timer;
 let locked = false;
 
 const name = (pc) => noteName(pc, settings.accidentals);
+const family = () => INSTRUMENTS[settings.instrument].family;
+const onString = (string) => `${stringName(settings.tuning, string, settings.accidentals)} string`;
 
 function say(text, kind = '') {
   $('#feedback').textContent = text;
   $('#feedback').className = kind;
 }
 
-function playNote() {
+async function playNote() {
   const { string, fret } = round.position;
-  playSample(sampleName(string, fret));
+  const played = await playSample(sampleName(family(), settings.tuning[string] + fret));
+  if (!played) say('Could not load the sound. Check your connection.', 'bad');
 }
 
 function showStats() {
   for (const [id, value] of Object.entries(stats)) $(`#${id}`).textContent = value;
+}
+
+// Words the question and lights its string on the current board.
+function ask() {
+  const find = settings.mode === 'find';
+  $('#prompt').textContent = find
+    ? `Find ${name(round.note)} on the ${onString(round.position.string)}`
+    : 'Which note is this?';
+  if (find) board.highlight(round.position.string);
 }
 
 function next() {
@@ -37,14 +49,11 @@ function next() {
   say('');
   for (const button of $('#answers').children) button.className = '';
   const { string, fret } = round.position;
-  if (settings.mode === 'find') {
-    $('#prompt').textContent = `Find ${name(round.note)} on the ${STRING_NAMES[string]} string`;
-    board.highlight(string);
-  } else {
-    $('#prompt').textContent = 'Which note is this?';
+  if (settings.mode === 'name') {
     board.mark(string, fret, 'target', '?');
-    say(`${STRING_NAMES[string]} string, fret ${fret}`);
+    say(`${onString(string)}, fret ${fret}`);
   }
+  ask();
   playNote();
 }
 
@@ -59,10 +68,10 @@ function pickCell(string, fret) {
   const result = answerFind(round, string, fret);
   record(stats, result, round);
   playEffect(result === 'done');
-  const note = noteOf(string, fret);
+  const note = noteOf(settings.tuning, string, fret);
   if (result === 'wrong') {
     board.mark(string, fret, 'wrong', '✕');
-    const where = `on the ${STRING_NAMES[string]} string`;
+    const where = `on the ${onString(string)}`;
     say(`✕ Incorrect. That is ${name(note)}${note === round.note ? ', but' : ''} ${where}`, 'bad');
   } else {
     board.mark(string, fret, 'correct', '✓');
@@ -90,54 +99,38 @@ function pickNote(pc, button) {
   save(state);
 }
 
-const maxFret = () => (settings.extended ? LONG_NECK : SHORT_NECK);
-
-function toggleString(string) {
-  const on = settings.strings.includes(string);
-  if (on && settings.strings.length === 1) return say('Keep at least one string on');
-  settings.strings = on
-    ? settings.strings.filter((s) => s !== string)
-    : [...settings.strings, string].sort();
-  save(state);
+function onToggle(string) {
+  if (!toggleString(state, settings, string)) return;
   apply();
   board.focusToggle(string);
 }
 
-// Redraws everything that depends on the settings.
+// Redraws everything that depends on the settings. The note stays unless the change rules it out.
 function apply() {
+  const marks = board?.marks() ?? [];
   board = createFretboard($('#board'), {
     ...settings,
-    max: maxFret(),
+    family: family(),
+    max: maxFret(settings),
     interactive: settings.mode === 'find',
     onPick: pickCell,
-    onToggle: toggleString,
+    onToggle,
   });
   $('#answers').hidden = settings.mode !== 'name';
-  $('#answers').replaceChildren(...Array.from({ length: 12 }, (_, pc) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = name(pc);
-    button.addEventListener('click', () => pickNote(pc, button));
-    return button;
-  }));
-  round = undefined;
-  next();
-}
-
-function fillForm() {
-  for (const select of [form.from, form.to]) {
-    select.replaceChildren(...Array.from({ length: maxFret() + 1 }, (_, fret) => new Option(fret, fret)));
+  [...$('#answers').children].forEach((button, pc) => { button.textContent = name(pc); });
+  if (!round || !stillValid(round, settings)) return next();
+  for (const { string, fret, kind, label } of marks) {
+    if (fret <= maxFret(settings)) board.mark(string, fret, kind, label);
   }
-  form.from.value = settings.from;
-  form.to.value = settings.to;
-  form.accidentals.value = settings.accidentals;
-  form.neck.value = maxFret();
-  form.wood.value = settings.wood;
-  form.markers.value = settings.markers;
-  form.hand.value = settings.leftHanded ? 'left' : 'right';
-  $(`input[name="mode"][value="${settings.mode}"]`).checked = true;
+  ask();
 }
 
+$('#answers').append(...Array.from({ length: 12 }, (_, pc) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.addEventListener('click', () => pickNote(pc, button));
+  return button;
+}));
 $('#replay').addEventListener('click', playNote);
 $('#volume').addEventListener('input', (event) => {
   settings.volume = Number(event.target.value);
@@ -145,37 +138,16 @@ $('#volume').addEventListener('input', (event) => {
   save(state);
 });
 
-form.addEventListener('change', (event) => {
-  // Moving one end of the range past the other drags the other along.
-  if (Number(form.from.value) > Number(form.to.value)) {
-    (event.target === form.from ? form.to : form.from).value = event.target.value;
-  }
-  settings.from = Number(form.from.value);
-  settings.to = Number(form.to.value);
-  settings.accidentals = form.accidentals.value;
-  settings.wood = form.wood.value;
-  settings.markers = form.markers.value;
-  settings.leftHanded = form.hand.value === 'left';
-  if (event.target.name === 'neck') {
-    const wasFull = settings.to === maxFret();
-    settings.extended = Number(form.neck.value) === LONG_NECK;
-    settings.to = wasFull ? maxFret() : Math.min(settings.to, maxFret());
-    settings.from = Math.min(settings.from, settings.to);
-    fillForm();
-  }
-  save(state);
-  apply();
-});
-form.addEventListener('submit', (event) => event.preventDefault());
-
 $('#modes').addEventListener('change', (event) => {
   settings.mode = event.target.value;
+  round = undefined; // the other mode asks a different kind of question
   save(state);
   apply();
 });
 
 $('#volume').value = settings.volume;
 setVolume(settings.volume);
-fillForm();
+createSetup({ state, view: settings, title: 'What you practise', frets: 'Practise frets', onChange: apply });
+$(`input[name="mode"][value="${settings.mode}"]`).checked = true;
 showStats();
 apply();

@@ -6,8 +6,12 @@ Live site (once GitHub Pages is enabled): https://nssergiu.github.io/Guitar-theo
 
 ## Pages
 
-- `index.html`: the home page (lessons and future games are placeholders).
+- `index.html`: the home page (two future games are placeholders).
 - `fretboard.html`: the Fretboard Notes game.
+- `scales.html`: every note of a scale on the neck, in any key, with the chords in it.
+- `chords.html`: every chord on a root, with playable shapes.
+
+Every page shares one header: Learn and Practice menus, a GitHub star button and a picker for five guitar-finish colour themes.
 
 ## Run locally
 

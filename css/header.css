@@ -7,10 +7,55 @@
 }
 .brand, .btn { font-family: "Bricolage", system-ui, sans-serif; }
 
-header { justify-content: space-between; }
-.brand { display: flex; align-items: center; gap: var(--s2); font-size: 20px; }
-header nav { text-align: right; }
-nav a { display: inline-block; padding: var(--s2) 0; font-weight: 600; }
+header { position: relative; z-index: 10; }
+header .brand { display: flex; align-items: center; gap: var(--s2); font-size: 20px; }
+header nav { display: flex; flex: 1; gap: var(--s1); }
+header .tools { display: flex; align-items: center; gap: 10px; }
+
+/* Learn and Practice menus, and the finish picker: buttons that drop a pickguard card. */
+header .menu { position: relative; }
+header .menu-btn { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: var(--muted); font: 600 17px "Bricolage", system-ui, sans-serif; cursor: pointer; }
+header nav .menu-btn::after { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; rotate: 45deg; translate: 0 -3px; transition: rotate var(--fast), translate var(--fast); }
+header .menu-btn:hover, header .menu-btn.here, header .menu-btn[aria-expanded="true"] { color: var(--text); background: color-mix(in srgb, var(--cta) 30%, transparent); }
+header nav .menu-btn[aria-expanded="true"]::after { rotate: 225deg; translate: 0 2px; }
+header .drop { position: absolute; top: calc(100% + 10px); left: 0; min-width: 300px; margin: 0; padding: var(--s2); list-style: none; border: 2px solid var(--tolex); border-radius: 18px; background: var(--pickguard); box-shadow: 0 5px 0 var(--tolex); color: var(--tolex); text-align: left; }
+header .drop[hidden] { display: none; }
+header .drop a, header .drop .item { display: block; padding: 10px 12px; border-radius: 12px; color: inherit; text-decoration: none; }
+header .drop a:hover { background: color-mix(in srgb, var(--cta) 35%, transparent); }
+header .drop :focus-visible { outline: 3px solid var(--tolex); outline-offset: 1px; }
+header .drop b { display: block; font: 700 18px "Bricolage", system-ui, sans-serif; }
+header .drop small { display: block; color: color-mix(in srgb, var(--tolex) 70%, transparent); font-size: 14px; line-height: 1.35; }
+header .drop [aria-current] b { text-decoration: underline 3px var(--hot); text-underline-offset: 4px; }
+header .drop .item { opacity: .6; }
+header .drop .soon { margin-left: 6px; font-size: 12px; vertical-align: 2px; }
+
+header .finish-btn { border: 2px solid var(--tolex); background: var(--pickguard); box-shadow: 0 3px 0 var(--tolex); color: var(--tolex); font-weight: 700; }
+header .finish-btn:hover, header .finish-btn[aria-expanded="true"] { background: var(--pickguard); color: var(--tolex); }
+header .finish-dot, header .sw { border: 2px solid var(--tolex); border-radius: 50%; background: var(--swatch); }
+header .finish-dot { display: block; width: 20px; height: 20px; }
+header .finish-picker { right: 0; left: auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s1); width: 440px; padding: 14px 10px 10px; }
+header .finish-picker label { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; padding: var(--s1); text-align: center; font-size: 13px; font-weight: 600; line-height: 1.15; cursor: pointer; }
+header .finish-picker input { position: absolute; opacity: 0; }
+header .sw { width: 40px; height: 40px; }
+header .finish-picker input:checked + .sw { outline: 3px solid var(--hot); outline-offset: 3px; }
+header .finish-picker input:focus-visible + .sw { outline: 3px solid var(--tolex); outline-offset: 3px; }
+header .sw.blue { background: #2b5c9e; }
+header .sw.sunburst { background: radial-gradient(circle at 50% 60%, #f6c048 0 20%, #e08a22 40%, #9a4214 62%, #3a1c0c 80%); }
+header .sw.goldtop { background: linear-gradient(160deg, #e6c870, #a9832e); }
+header .sw.olympic { background: #ece6d6; }
+header .sw.black { background: #141414; }
+
+/* GitHub star button: star, label, and the count once it loads. */
+[data-stars] .star { color: var(--cta); -webkit-text-stroke: 1.5px var(--tolex); }
+header .star-pill { display: inline-flex; align-items: stretch; min-height: 44px; border: 2px solid var(--tolex); border-radius: 12px; overflow: hidden; background: var(--pickguard); box-shadow: 0 3px 0 var(--tolex); color: var(--tolex); font: 700 15px "Bricolage", system-ui, sans-serif; text-decoration: none; }
+header .star-pill > span { display: flex; align-items: center; gap: 6px; padding: 0 12px; }
+header .star-pill .star { font-size: 18px; }
+header .star-pill .stars-n { border-left: 2px solid var(--tolex); background: var(--surface); color: var(--text); font-variant-numeric: tabular-nums; }
+header .star-pill .stars-n[hidden] { display: none; }
+.star-cta { padding: var(--s5) 0 var(--s3); }
+.star-cta h2 { margin: 0 0 var(--s1); font: 800 26px/1.2 "Bricolage", system-ui, sans-serif; }
+.star-cta p { margin: 0 0 var(--s4); font-size: 17px; }
+.star-cta .stars-n { opacity: .7; font-variant-numeric: tabular-nums; }
 
 /* Chunky button: the solid bottom edge sinks when pressed. */
 .btn {
@@ -22,7 +67,7 @@ nav a { display: inline-block; padding: var(--s2) 0; font-weight: 600; }
   padding: 0 var(--s4);
   border: 2px solid var(--tolex);
   border-radius: 16px;
-  background: var(--gold);
+  background: var(--cta);
   box-shadow: 0 5px 0 var(--tolex);
   color: var(--tolex);
   font-size: 18px;
@@ -38,13 +83,44 @@ nav a { display: inline-block; padding: var(--s2) 0; font-weight: 600; }
 .btn[aria-disabled="true"] { cursor: default; transform: none; box-shadow: 0 5px 0 var(--tolex); }
 .soon { padding: 0 var(--s2); border-radius: 999px; background: var(--tolex); color: var(--pickguard); font-size: 13px; }
 
-.logo { fill: none; stroke: var(--fiesta-red); stroke-width: 3; stroke-linecap: round; animation: wiggle 0.9s ease-in-out 0.3s; }
+.logo { fill: none; stroke: var(--hot); stroke-width: 3; stroke-linecap: round; animation: wiggle 0.9s ease-in-out 0.3s; }
 @keyframes wiggle { 25% { transform: scaleY(1.5); } 50% { transform: scaleY(0.4); } 75% { transform: scaleY(1.2); } }
 
-@media (max-width: 720px) {
+@media (max-width: 860px) {
   header { padding-inline: var(--s3); }
-  header nav { text-align: center; }
+  header .finish-btn .label, header .star-pill .label { display: none; }
+}
+@media (max-width: 600px) {
+  header nav { order: 3; flex-basis: 100%; }
+  header .tools { margin-left: auto; }
+  /* Cards span the header width so they never run off a small screen. */
+  header .menu { position: static; }
+  header .drop, header .finish-picker { top: calc(100% - 4px); left: var(--s3); right: var(--s3); width: auto; min-width: 0; }
 }
 @media (max-width: 440px) {
-  header .btn, nav .soon { display: none; }
+  header .btn { display: none; }
+  .brand { font-size: 17px; }
+}
+
+/* Small guitar bits in the margins, bobbing gently. */
+.deco { position: absolute; left: var(--x); top: var(--y); width: var(--w); rotate: var(--r); overflow: visible; pointer-events: none; animation: bob 5s ease-in-out infinite alternate; }
+.deco:nth-of-type(even) { animation-delay: -2.5s; }
+@keyframes bob { to { translate: 0 -9px; } }
+.deco.gold { color: var(--cta); }
+.deco.red { color: var(--hot); }
+.deco.green { color: var(--band-2); }
+.deco.white { color: var(--pickguard); }
+
+/* Wave edges: the section colours slosh into each other. */
+.edge { height: 48px; overflow: hidden; margin-block: -1px; position: relative; z-index: 1; }
+.edge svg { display: block; width: max(200%, 2000px); height: 100%; animation: slide 14s linear infinite; }
+.from-blue { background: var(--band); }
+.from-green { background: var(--band-2); }
+.from-page { background: var(--bg); }
+.to-green path { fill: var(--band-2); }
+.to-page path { fill: var(--bg); }
+.to-blue path { fill: var(--band); }
+@keyframes slide { to { transform: translateX(-50%); } }
+@media (max-width: 1100px) {
+  .deco { display: none; }
 }
