@@ -40,7 +40,7 @@ function listChords() {
 function draw() {
   const chord = chordNotes(view.root, view.type, settings.accidentals);
   $('#title').textContent = chord.name;
-  document.title = `${chord.name} chord: Guitar Theory`;
+  document.title = `${chord.name} chord: Fretwise`;
   $('#feedback').textContent = '';
   [...$('#keys').querySelectorAll('span')].forEach((span, pc) => { span.textContent = noteName(pc, settings.accidentals); });
   $('#chord-notes').textContent = chord.tones.map((tone) => tone.name).join(' ');

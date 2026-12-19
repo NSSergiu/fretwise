@@ -62,7 +62,7 @@ function draw() {
   const notes = scaleNotes(view.root, view.scale, settings.accidentals);
   const title = `${notes[0].name} ${view.scale}`;
   $('#title').textContent = title;
-  document.title = `${title} scale: Guitar Theory`;
+  document.title = `${title} scale: Fretwise`;
   $('#notes').textContent = notes.map((note) => note.name).join(' ');
   $('#steps').textContent = scaleSteps(view.scale).join(' ');
   $('#feedback').textContent = '';

@@ -1,4 +1,4 @@
-# guitar-theory
+# Fretwise
 
 A free web app that teaches guitar theory through games. Hosted on GitHub Pages (use relative paths only). Currently HTML/CSS/JS (ES modules) with no build step.
 

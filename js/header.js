@@ -1,5 +1,5 @@
 // The shared header: Learn/Practice menus, the finish picker and the GitHub star count.
-const REPO = 'NSSergiu/Guitar-theory';
+const REPO = 'NSSergiu/fretwise';
 const root = document.documentElement;
 const buttons = [...document.querySelectorAll('.menu-btn')];
 const panel = (b) => document.getElementById(b.getAttribute('aria-controls'));
