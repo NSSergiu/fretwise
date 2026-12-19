@@ -48,3 +48,26 @@ nav a { display: inline-block; padding: var(--s2) 0; font-weight: 600; }
 @media (max-width: 440px) {
   header .btn, nav .soon { display: none; }
 }
+
+/* Small guitar bits in the margins, bobbing gently. */
+.deco { position: absolute; left: var(--x); top: var(--y); width: var(--w); rotate: var(--r); overflow: visible; pointer-events: none; animation: bob 5s ease-in-out infinite alternate; }
+.deco:nth-of-type(even) { animation-delay: -2.5s; }
+@keyframes bob { to { translate: 0 -9px; } }
+.deco.gold { color: var(--gold); }
+.deco.red { color: var(--fiesta-red); }
+.deco.green { color: var(--surf-green); }
+.deco.white { color: var(--pickguard); }
+
+/* Wave edges: the section colours slosh into each other. */
+.edge { height: 48px; overflow: hidden; margin-block: -1px; position: relative; z-index: 1; }
+.edge svg { display: block; width: max(200%, 2000px); height: 100%; animation: slide 14s linear infinite; }
+.from-blue { background: var(--lake-blue); }
+.from-green { background: var(--surf-green); }
+.from-page { background: var(--bg); }
+.to-green path { fill: var(--surf-green); }
+.to-page path { fill: var(--bg); }
+.to-blue path { fill: var(--lake-blue); }
+@keyframes slide { to { transform: translateX(-50%); } }
+@media (max-width: 1100px) {
+  .deco { display: none; }
+}

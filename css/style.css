@@ -76,39 +76,30 @@ nav a { color: var(--muted); text-decoration: none; white-space: nowrap; }
 
 main { max-width: 1900px; margin: 0 auto; padding: var(--s4) var(--s2) var(--s6); text-align: center; }
 
-#modes.segmented { display: inline-flex; gap: var(--s1); padding: var(--s1); border-radius: 999px; background: var(--line); }
 .segmented { display: flex; }
 .segmented label { position: relative; }
 .segmented input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .segmented span {
   display: flex;
   align-items: center;
-  min-height: 44px;
   justify-content: center;
   min-width: 44px;
+  min-height: 44px;
   padding: 0 var(--s3);
   border-radius: 999px;
   pointer-events: none;
   transition: background var(--fast);
 }
-.segmented input:checked + span { background: var(--surface); font-weight: 600; box-shadow: 0 1px 4px rgb(0 0 0 / 0.15); }
 .segmented input:focus-visible + span { outline: 3px solid var(--accent); }
 
-h1 { margin: var(--s4) 0 0; text-wrap: balance; font-size: clamp(32px, 6vw, 48px); line-height: 1.15; letter-spacing: -0.025em; }
-#feedback { min-height: 1.5em; margin: var(--s2) 0 var(--s4); color: var(--muted); }
-#feedback.good { color: var(--good); font-weight: 600; }
-#feedback.bad { color: var(--bad); font-weight: 600; }
-
-/* Scrolls sideways on small screens so the frets stay big enough to tap. */
+h1 { margin: var(--s4) 0 0; text-wrap: balance; }
+#feedback { min-height: 1.5em; }
 footer { padding: 0 var(--s2) var(--s3); text-align: center; font-size: 14px; }
 footer a { color: var(--muted); }
 
+/* Scrolls sideways on small screens so the frets stay big enough to tap. */
 #board { overflow-x: auto; padding: var(--s1); }
 #board svg { display: block; width: 100%; min-width: 1000px; }
-.sound { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s3); }
-.sound label { display: flex; align-items: center; gap: var(--s2); color: var(--muted); font-size: 14px; }
-.sound input { min-height: 44px; accent-color: var(--accent); }
-
 /* The instrument keeps its real materials in light and dark mode. */
 .binding { fill: #e6d9bc; }
 /* Maple is light, so it takes black inlays and a darker highlight. */
@@ -161,17 +152,6 @@ footer a { color: var(--muted); }
 .toggle[aria-checked="true"]:hover .cap { stroke: var(--text); }
 .toggle:focus-visible .cap { stroke: var(--text); stroke-width: 3; }
 
-#options {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--s3) var(--s5);
-  margin-top: var(--s4);
-  padding-top: var(--s4);
-  border-top: 1px solid var(--line);
-}
-#options legend { margin: 0 auto var(--s1); color: var(--muted); font-size: 14px; }
-
 #answers { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--s2); max-width: 600px; margin: var(--s4) auto 0; }
 #answers button { min-height: 52px; padding: 0 var(--s1); }
 #answers .correct { border-color: var(--good); background: var(--good); color: var(--on-state); }
@@ -179,11 +159,150 @@ footer a { color: var(--muted); }
 #answers .wrong { border-color: var(--bad); background: var(--bad); color: var(--on-state); }
 #answers .wrong::before { content: "✕ "; }
 
-.stats { display: flex; justify-content: center; gap: var(--s5); margin: var(--s2) 0 0; }
-.stats div { display: flex; align-items: baseline; gap: var(--s2); }
-.stats dt { color: var(--muted); font-size: 14px; }
-.stats dd { margin: 0; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stats { display: flex; justify-content: center; margin: 0; }
+.stats div { display: flex; }
+.stats dt { font-size: 14px; }
+.stats dd { margin: 0; }
 
+/* Game page: the neck lies on a lake-blue stage, the settings sit in a surf-green band. */
+.game main { max-width: none; padding: 0; }
+.game h1, .game h2 { font-family: "Bricolage", system-ui, sans-serif; font-weight: 800; }
+
+/* The stage keeps the same colours in light and dark mode. */
+.stage {
+  --bg: var(--lake-blue);
+  --surface: var(--pickguard);
+  --muted: var(--pickguard);
+  --text: var(--pickguard);
+  --line: var(--tolex);
+  --accent: var(--gold);
+  --on-accent: var(--tolex);
+  --good: #176c31;
+  --bad: #b3261e;
+  --on-state: #fff;
+  position: relative;
+  overflow: hidden;
+  padding: var(--s4) var(--s3) var(--s5);
+  background: var(--lake-blue);
+  color: var(--pickguard);
+}
+.stage > :not(.deco) { position: relative; }
+.stage :focus-visible, .game footer :focus-visible { outline-color: var(--pickguard); }
+
+.game #modes.segmented {
+  display: inline-flex;
+  padding: var(--s1);
+  gap: var(--s1);
+  border: 2px solid var(--tolex);
+  border-radius: 999px;
+  background: var(--pickguard);
+  box-shadow: 0 5px 0 var(--tolex);
+  color: var(--tolex);
+  font: 700 18px "Bricolage", system-ui, sans-serif;
+}
+.setup .segmented { flex-wrap: wrap; justify-content: center; gap: var(--s2); }
+.setup .segmented span { border: 2px solid var(--tolex); background: var(--pickguard); box-shadow: 0 4px 0 var(--tolex); }
+.setup .segmented input:checked + span { transform: translateY(2px); box-shadow: 0 2px 0 var(--tolex); }
+.game .segmented input:checked + span { background: var(--gold); color: var(--tolex); box-shadow: inset 0 0 0 2px var(--tolex); font-weight: 700; }
+
+.game h1 { margin-top: var(--s3); font-size: clamp(34px, 5vw, 60px); line-height: 1.05; letter-spacing: -0.03em; }
+.stage #feedback { width: fit-content; max-width: 100%; margin: var(--s2) auto; min-height: 36px; padding: var(--s1) var(--s3); border-radius: 999px; font-weight: 600; }
+.stage #feedback:not(:empty) { background: var(--pickguard); color: var(--tolex); }
+.stage #feedback.good { color: var(--good); animation: pop 250ms ease-out; }
+.stage #feedback.bad { color: var(--bad); }
+@keyframes pop { 50% { scale: 1.08; } }
+.stage #replay { margin-top: var(--s1); }
+
+.stage #board { max-width: 1500px; margin: var(--s2) auto 0; }
+.stage .fret-number { fill: var(--pickguard); }
+.stage .fret-number.marker { fill: var(--gold); }
+.stage .cell.off.open .hit { fill: var(--lake-blue); }
+.stage .cell.correct circle { fill: var(--good); }
+.stage .toggle .cap { stroke: var(--tolex); }
+.stage .toggle .edge { fill: var(--tolex); }
+.stage .toggle text { fill: var(--tolex); }
+.stage .toggle .box { stroke: var(--tolex); }
+.stage .toggle:focus-visible .cap { stroke: var(--pickguard); stroke-width: 4; }
+.stage .toggle:hover .cap { stroke-width: 3; }
+.stage .segmented input:focus-visible + span { outline-color: var(--tolex); }
+
+.game #answers { max-width: 640px; gap: var(--s3) var(--s2); margin-top: var(--s3); }
+.game #answers button {
+  border: 2px solid var(--tolex);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--tolex);
+  color: var(--tolex);
+  font: 700 18px "Bricolage", system-ui, sans-serif;
+  transition: transform var(--fast), box-shadow var(--fast);
+}
+.game #answers button:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--tolex); }
+.game #answers button:active { transform: translateY(4px); box-shadow: none; }
+.game #answers button.correct { background: var(--good); color: #fff; }
+.game #answers button.wrong { background: var(--bad); color: #fff; }
+
+.stage .stats { flex-wrap: wrap; gap: var(--s3); margin-top: var(--s3); }
+.stage .stats div {
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 0;
+  width: 136px;
+  padding: var(--s2);
+  border: 2px solid var(--tolex);
+  border-radius: 18px;
+  background: var(--gold);
+  box-shadow: 0 5px 0 var(--tolex);
+  color: var(--tolex);
+}
+.stage .stats div:nth-child(2) { background: var(--fiesta-red); }
+.stage .stats div:nth-child(3) { background: var(--surf-green); }
+.stage .stats dt { color: var(--tolex); font-weight: 700; }
+.stage .stats dd { font: 800 34px/1.1 "Bricolage", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+
+.setup {
+  --accent: var(--tolex);
+  padding: var(--s5) var(--s3);
+  background: var(--surf-green);
+  color: var(--tolex);
+}
+.setup h2 { margin: 0 0 var(--s4); font-size: clamp(30px, 4vw, 44px); line-height: 1.1; }
+.setup #options { display: flex; flex-wrap: wrap; justify-content: center; max-width: 1080px; margin: 0 auto; padding: 0; border: 0; gap: var(--s4) var(--s5); }
+.setup #options legend { color: var(--tolex); font-weight: 700; margin-bottom: var(--s2); }
+.setup .range select { border: 2px solid var(--tolex); box-shadow: 0 5px 0 var(--tolex); background: var(--pickguard); color: var(--tolex); min-height: 52px; margin-inline: var(--s1); }
+
+.game footer { padding: var(--s4) var(--s2); background: var(--lake-blue); }
+.game footer a { color: var(--pickguard); }
+
+@media (max-width: 480px) {
+  .game #answers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stage .stats { gap: var(--s2); }
+  .stage .stats div { width: calc(33.333% - var(--s2)); }
+  .stage .stats dt { font-size: 12px; }
+  .setup #options #string-pitches select { width: 54px; padding: 0; text-align: center; }
+}
+
+.side-dot { fill: #221a14; }
+.setup h3 { flex-basis: 100%; margin: 0; font-size: 20px; }
+.setup h3 ~ h3 { margin-top: var(--s3); }
+#string-pitches { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s1); margin-top: var(--s3); max-width: 520px; margin-inline: auto; }
+.setup #string-pitches select { min-height: 44px; margin: 0; padding: 0 var(--s1); }
+
+/* Volume lives in a corner button, so it is at hand without unbalancing the stage. */
+#volume-button, #volume-pop {
+  position: fixed;
+  right: var(--s3);
+  border: 2px solid var(--tolex);
+  background: var(--pickguard);
+  box-shadow: 0 4px 0 var(--tolex);
+  color: var(--tolex);
+}
+#volume-button { bottom: var(--s3); z-index: 2; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border-radius: 50%; }
+#volume-button:hover { background: var(--gold); }
+/* Keeps focused controls from scrolling under the corner button. */
+html:has(body.game) { scroll-padding-bottom: 96px; }
+#volume-button path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#volume-pop { inset: auto var(--s3) 88px auto; margin: 0; padding: var(--s2) var(--s3); border-radius: 16px; font-weight: 700; }
+#volume-pop label { display: flex; align-items: center; gap: var(--s2); }
+#volume-pop input { min-height: 44px; accent-color: var(--tolex); }
 @media (max-width: 480px) {
   header { gap: var(--s2); padding-inline: var(--s3); }
   nav { font-size: 15px; }

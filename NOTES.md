@@ -1,7 +1,7 @@
 # Notes
 
 ## Next time
-- [ ] Finish the Fretboard Notes game, including its UI.
+- [x] Finish the Fretboard Notes game, including its UI (approved 2026-12-19).
 - [ ] Scales explorer: every scale in every key, with its chords, highlighted on the fretboard (like the one I used on another website).
 
 ## Later
