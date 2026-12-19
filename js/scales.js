@@ -3,14 +3,12 @@ import {
 } from './theory.js';
 import { createFretboard } from './fretboard.js';
 import { PALETTE, load, save } from './storage.js';
-import { createSetup, maxFret } from './setup.js';
+import { createHighlights, createSetup, maxFret } from './setup.js';
 
 const state = load();
 const { settings } = state;
 const view = settings.scales;
 const $ = (selector) => document.querySelector(selector);
-const INTERVALS = ['1', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'];
-let brush = 'blue'; // the palette colour the next tapped interval gets
 let board;
 let picked = null; // the chord on the neck, as 'pitch:type'; null shows the whole scale
 let shape = 0; // which of its shapes
@@ -28,19 +26,6 @@ function toggleString(string) {
   save(state);
   draw();
   board.focusToggle(string);
-}
-
-// A chip per interval, named as this scale spells it; dashed ones are not in the scale.
-function showIntervals(notes) {
-  [...$('#intervals').children].forEach((chip, interval) => {
-    const note = notes.find((n) => n.semitones === interval);
-    const color = view.colors[interval];
-    chip.textContent = note?.degree ?? INTERVALS[interval];
-    chip.classList.toggle('absent', !note);
-    chip.setAttribute('aria-pressed', Boolean(color));
-    chip.setAttribute('aria-label', `${chip.textContent}${color ? `, ${color}` : ''}${note ? '' : ', not in this scale'}`);
-    chip.style.background = PALETTE[color] ?? '';
-  });
 }
 
 const keyOf = (chord) => `${chord.tones[0].pc}:${chord.type}`;
@@ -170,18 +155,5 @@ $('#show-scale').addEventListener('click', () => {
 });
 
 createSetup({ state, view, title: 'Your instrument', frets: 'Show frets', onChange: draw });
-$('#options').insertAdjacentHTML('beforeend', `
-  <h3>Highlight intervals</h3>
-  <p class="hint">Pick a colour, then tap intervals to paint or clear them.</p>
-  <fieldset id="palette"><legend class="sr-only">Colour</legend>${Object.entries(PALETTE).map(([color, value]) =>
-    `<input type="radio" name="brush" value="${color}" aria-label="${color}" style="background: ${value}">`).join('')}</fieldset>
-  <div id="intervals" role="group" aria-label="Intervals">${'<button type="button"></button>'.repeat(12)}</div>`);
-$(`input[name="brush"][value="${brush}"]`).checked = true;
-$('#palette').addEventListener('change', ({ target }) => { brush = target.value; });
-[...$('#intervals').children].forEach((chip, interval) => chip.addEventListener('click', () => {
-  if (view.colors[interval] === brush) delete view.colors[interval];
-  else view.colors[interval] = brush;
-  save(state);
-  draw();
-}));
+const showIntervals = createHighlights({ state, view, what: 'scale', onChange: draw });
 draw();

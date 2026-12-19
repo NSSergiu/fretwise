@@ -1,4 +1,4 @@
-import { INSTRUMENTS, LONG_NECK, SCALES, SHORT_NECK, pitchRange } from './theory.js';
+import { CHORDS, INSTRUMENTS, LONG_NECK, SCALES, SHORT_NECK, pitchRange } from './theory.js';
 
 const KEY = 'guitar-theory';
 
@@ -32,8 +32,9 @@ export function sanitize(data) {
     return { strings: strings.length ? strings : all, from: Math.min(from, to), to: Math.max(from, to) };
   };
   const scales = s.scales ?? {};
+  const chords = s.chords ?? {};
   // Semitones above the root, each with a colour. Only the root is coloured to begin with.
-  const colors = Object.fromEntries(Object.entries(scales.colors ?? { 0: 'red' })
+  const colors = (saved) => Object.fromEntries(Object.entries(saved ?? { 0: 'red' })
     .filter(([interval, color]) => /^(\d|1[01])$/.test(interval) && Object.hasOwn(PALETTE, color)));
   return {
     settings: {
@@ -51,8 +52,15 @@ export function sanitize(data) {
         root: int(scales.root, 11, 0),
         scale: pick(scales.scale, Object.keys(SCALES)),
         labels: pick(scales.labels, ['notes', 'degrees']),
-        colors,
+        colors: colors(scales.colors),
         ...view(scales, scales.to),
+      },
+      chords: {
+        root: int(chords.root, 11, 0),
+        type: pick(chords.type, CHORDS.map(([type]) => type)),
+        labels: pick(chords.labels, ['notes', 'degrees']),
+        colors: colors(chords.colors),
+        ...view(chords, chords.to),
       },
     },
     stats: {

@@ -360,6 +360,7 @@ html:has(body.game) { scroll-padding-bottom: 96px; }
 #chordbar p { margin: 0; }
 #chordbar strong { font: 800 34px/1.1 "Bricolage", system-ui, sans-serif; margin-right: var(--s2); }
 #chord-notes { font-weight: 700; }
+#chord-degrees { margin-left: var(--s2); opacity: 0.7; }
 .shapes { display: flex; align-items: center; gap: var(--s2); }
 .shapes p { display: grid; min-width: 150px; font-weight: 700; font-variant-numeric: tabular-nums; }
 #chordbar button, #chords button { min-height: 44px; border: 2px solid var(--tolex); background: var(--gold); box-shadow: 0 4px 0 var(--tolex); color: var(--tolex); font-weight: 700; cursor: pointer; }
@@ -382,3 +383,19 @@ html:has(body.game) { scroll-padding-bottom: 96px; }
 /* The numeral sits on its own line above the note, set like the scale's degree it is. */
 #chords .numeral { display: block; font-size: 22px; font-style: italic; color: var(--gold); }
 #chord-numeral { margin-right: var(--s1); font: italic 800 24px/1 "Bricolage", system-ui, sans-serif; color: var(--lake-blue); }
+
+/* Chords page: one plate with a row of keys per chord family, like a pedalboard. */
+#types { display: grid; grid-template-columns: max-content 1fr; width: min(100%, 960px); margin: 0 auto; padding: var(--s2) var(--s4); border: 2px solid var(--tolex); border-radius: 24px; background: var(--pickguard); box-shadow: 0 6px 0 var(--tolex); color: var(--tolex); text-align: left; }
+#types section { display: contents; }
+#types h3 { margin: 0; padding: var(--s3) var(--s4) var(--s3) 0; font: 800 22px/48px "Bricolage", system-ui, sans-serif; }
+#types section > div { display: flex; flex-wrap: wrap; gap: var(--s2); padding: var(--s3) 0; }
+#types section + section > * { border-top: 2px dashed rgb(26 26 26 / 0.2); }
+#types button { min-width: 64px; min-height: 48px; padding: 0 var(--s2); border: 2px solid var(--tolex); background: var(--surface); box-shadow: 0 4px 0 var(--tolex); color: var(--tolex); font: 700 18px "Bricolage", system-ui, sans-serif; cursor: pointer; }
+#types button:hover { background: #fff4d6; }
+#types button[aria-pressed="true"] { transform: translateY(2px); box-shadow: 0 2px 0 var(--tolex); background: var(--gold); }
+#types :focus-visible { outline-color: var(--tolex); }
+@media (max-width: 640px) {
+  #types { grid-template-columns: 1fr; padding-inline: var(--s3); }
+  #types h3 { padding-bottom: 0; line-height: 1.2; }
+  #types section > div { padding-top: var(--s2); border-top: none; }
+}

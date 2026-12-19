@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import {
   INSTRUMENTS, LONG_NECK, noteAt, noteName, pitchRange, sampleName, stringLetter, stringName, tuningName,
-  SCALES, scaleNotes, scaleSteps, CHORDS, chordShapes, numerals, scaleChords,
+  SCALES, scaleNotes, scaleSteps, CHORDS, chordNotes, chordShapes, numerals, scaleChords,
 } from '../js/theory.js';
 
 const STANDARD = INSTRUMENTS.guitar6.tunings.Standard;
@@ -146,4 +146,16 @@ test('roman numerals follow each triad of the scale', () => {
   assert.equal(roman(0, 'Lydian'), 'I II iii ♯iv° V vi vii');
   assert.equal(roman(0, 'Minor Pentatonic'), 'i ♭III IV v ♭VII');
   assert.equal(roman(0, 'Whole Tone'), 'I+ II+ III+ ♯IV+ ♯V+ ♭VII+');
+});
+
+test('a chord on any root is spelled from its formula', () => {
+  const names = (root, type, accidentals) => chordNotes(root, type, accidentals).tones.map((t) => t.name).join(' ');
+  assert.equal(names(0, 'dim7'), 'C E♭ G♭ B♭♭');
+  assert.equal(names(6, '7', 'sharps'), 'F♯ A♯ C♯ E');
+  assert.equal(names(0, '11'), 'C E G B♭ D F');
+  assert.deepEqual(chordNotes(0, '11').tones.map((t) => t.semitones), [0, 4, 7, 10, 2, 5]);
+  assert.equal(chordNotes(10, 'm7').name, 'B♭m7');
+  assert.equal(chordNotes(9, 'maj').name, 'A');
+  assert.equal(chordNotes(10, 'dim').name, 'B♭dim'); // one root name per page
+  for (const [type] of CHORDS) assert.ok(chordShapes(STANDARD, chordNotes(4, type), FULL).length, type);
 });

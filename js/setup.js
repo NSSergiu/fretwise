@@ -2,7 +2,7 @@
 import {
   INSTRUMENTS, LONG_NECK, SHORT_NECK, noteName, pitchName, pitchRange, tuningName,
 } from './theory.js';
-import { save } from './storage.js';
+import { PALETTE, save } from './storage.js';
 
 export const maxFret = (settings) => (settings.extended ? LONG_NECK : SHORT_NECK);
 
@@ -57,7 +57,7 @@ const markup = (title, frets) => `
 // `view` holds this page's own strings and fret range.
 export function createSetup({ state, view, title, frets, onChange }) {
   const { settings } = state;
-  const views = [settings, settings.scales];
+  const views = [settings, settings.scales, settings.chords];
   document.querySelector('.setup').insertAdjacentHTML('afterbegin', markup(title, frets));
   const form = document.querySelector('#options');
   const $ = (selector) => form.querySelector(selector);
@@ -146,4 +146,37 @@ export function createSetup({ state, view, title, frets, onChange }) {
   });
   form.addEventListener('submit', (event) => event.preventDefault());
   fillForm();
+}
+
+const INTERVALS = ['1', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'];
+
+// "Highlight intervals", added to the neck settings. Returns show(notes), which names each chip
+// as `notes` spell it; dashed ones are not among them.
+export function createHighlights({ state, view, what, onChange }) {
+  let brush = 'blue'; // the palette colour the next tapped interval gets
+  const form = document.querySelector('#options');
+  form.insertAdjacentHTML('beforeend', `
+  <h3>Highlight intervals</h3>
+  <p class="hint">Pick a colour, then tap intervals to paint or clear them.</p>
+  <fieldset id="palette"><legend class="sr-only">Colour</legend>${Object.entries(PALETTE).map(([color, value]) =>
+    `<input type="radio" name="brush" value="${color}" aria-label="${color}" style="background: ${value}">`).join('')}</fieldset>
+  <div id="intervals" role="group" aria-label="Intervals">${'<button type="button"></button>'.repeat(12)}</div>`);
+  const chips = [...form.querySelector('#intervals').children];
+  form.querySelector(`input[name="brush"][value="${brush}"]`).checked = true;
+  form.querySelector('#palette').addEventListener('change', ({ target }) => { brush = target.value; });
+  chips.forEach((chip, interval) => chip.addEventListener('click', () => {
+    if (view.colors[interval] === brush) delete view.colors[interval];
+    else view.colors[interval] = brush;
+    save(state);
+    onChange();
+  }));
+  return (notes) => chips.forEach((chip, interval) => {
+    const note = notes.find((n) => n.semitones === interval);
+    const color = view.colors[interval];
+    chip.textContent = note?.degree ?? INTERVALS[interval];
+    chip.classList.toggle('absent', !note);
+    chip.setAttribute('aria-pressed', Boolean(color));
+    chip.setAttribute('aria-label', `${chip.textContent}${color ? `, ${color}` : ''}${note ? '' : `, not in this ${what}`}`);
+    chip.style.background = PALETTE[color] ?? '';
+  });
 }

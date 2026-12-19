@@ -59,6 +59,9 @@ test('bad saved data falls back to safe settings', () => {
   assert.equal(sanitize({ settings: { extended: true, to: 22 } }).settings.to, 24); // old save
   assert.equal(sanitize({ settings: { wood: 'ebony', to: 5 } }).settings.to, 5);
   assert.equal(sanitize({ settings: { wood: 'pine', markers: 'x' } }).settings.wood, 'rosewood');
+  const chords = sanitize({ settings: { chords: { root: 4, type: 'm7', labels: 'degrees', colors: { 3: 'blue', 12: 'red' }, to: 7 } } }).settings.chords;
+  assert.deepEqual([chords.root, chords.type, chords.labels, chords.colors, chords.to], [4, 'm7', 'degrees', { 3: 'blue' }, 7]);
+  assert.deepEqual([sanitize({ settings: { chords: { type: 'x', root: 12 } } }).settings.chords.type, sanitize().settings.chords.root], ['maj', 0]);
 });
 
 test('a round follows the chosen tuning', () => {

@@ -113,12 +113,13 @@ const LETTERS = 'CDEFGAB';
 const MAJOR = [0, 2, 4, 5, 7, 9, 11];
 const count = (text, sign) => text.split(sign).length - 1;
 
-function spell(root, scale) {
+// Degrees past 7 (9, 11) are the 2nd and 4th an octave up; semitones stay under 12.
+function spell(root, degrees) {
   const letterIndex = LETTERS.indexOf(root[0]);
   const rootPc = (MAJOR[letterIndex] + count(root, '♯') - count(root, '♭') + 12) % 12;
-  return SCALES[scale].split(' ').map((degree) => {
-    const step = Number(degree.at(-1)) - 1;
-    const semitones = MAJOR[step] + count(degree, '♯') - count(degree, '♭');
+  return degrees.map((degree) => {
+    const step = (Number(degree.match(/\d+/)[0]) - 1) % 7;
+    const semitones = (MAJOR[step] + count(degree, '♯') - count(degree, '♭') + 12) % 12;
     const pc = (rootPc + semitones) % 12;
     const index = (letterIndex + step) % 7;
     const shift = ((pc - MAJOR[index] + 18) % 12) - 6;
@@ -127,31 +128,44 @@ function spell(root, scale) {
   });
 }
 
-// The notes of a scale, root first. 'both' picks the key spelling that needs the fewest signs.
-export function scaleNotes(root, scale, accidentals = 'both') {
-  if (accidentals === 'sharps') return spell(SHARPS[root], scale);
-  if (accidentals === 'flats') return spell(FLATS[root], scale);
+// 'both' picks the root spelling that needs the fewest signs.
+function spellRoot(root, degrees, accidentals) {
+  if (accidentals === 'sharps') return spell(SHARPS[root], degrees);
+  if (accidentals === 'flats') return spell(FLATS[root], degrees);
   const signs = (notes) => notes.reduce((sum, { name }) => sum + name.length - 1, 0);
   return [USUAL[root], SHARPS[root], FLATS[root]]
-    .map((name) => spell(name, scale))
+    .map((name) => spell(name, degrees))
     .reduce((best, notes) => (signs(notes) < signs(best) ? notes : best));
 }
 
+// The notes of a scale, root first.
+export const scaleNotes = (root, scale, accidentals = 'both') => spellRoot(root, SCALES[scale].split(' '), accidentals);
+
 // The gaps between neighbouring notes, ending back on the root.
 export function scaleSteps(scale) {
-  const semitones = spell('C', scale).map((note) => note.semitones);
+  const semitones = spell('C', SCALES[scale].split(' ')).map((note) => note.semitones);
   return semitones.map((from, i) => ['H', 'W', 'W+H'][(semitones[i + 1] ?? 12) - from - 1]);
 }
 
 // Chords are written like scales; 9 and 11 are the 2nd and 4th an octave up.
 // A list, not an object, so that '5', '6' and '7' keep their place.
-export const CHORDS = [
-  ['maj', '1 3 5'], ['m', '1 ♭3 5'], ['5', '1 5'], ['sus2', '1 2 5'], ['sus4', '1 4 5'], ['dim', '1 ♭3 ♭5'], ['aug', '1 3 ♯5'],
-  ['6', '1 3 5 6'], ['m6', '1 ♭3 5 6'], ['6add9', '1 3 5 6 9'],
-  ['7', '1 3 5 ♭7'], ['maj7', '1 3 5 7'], ['m7', '1 ♭3 5 ♭7'], ['m7♭5', '1 ♭3 ♭5 ♭7'], ['dim7', '1 ♭3 ♭5 ♭♭7'], ['mMaj7', '1 ♭3 5 7'], ['dimMaj7', '1 ♭3 ♭5 7'], ['augMaj7', '1 3 ♯5 7'], ['7♭5', '1 3 ♭5 ♭7'], ['7♯5', '1 3 ♯5 ♭7'], ['7sus4', '1 4 5 ♭7'],
-  ['add9', '1 3 5 9'], ['madd9', '1 ♭3 5 9'], ['9', '1 3 5 ♭7 9'], ['maj9', '1 3 5 7 9'], ['m9', '1 ♭3 5 ♭7 9'], ['mMaj9', '1 ♭3 5 7 9'],
-  ['11', '1 3 5 ♭7 9 11'], ['maj11', '1 3 5 7 9 11'], ['m11', '1 ♭3 5 ♭7 9 11'],
-];
+export const CHORD_GROUPS = {
+  Triads: [['maj', '1 3 5'], ['m', '1 ♭3 5'], ['5', '1 5'], ['sus2', '1 2 5'], ['sus4', '1 4 5'], ['dim', '1 ♭3 ♭5'], ['aug', '1 3 ♯5']],
+  Sixths: [['6', '1 3 5 6'], ['m6', '1 ♭3 5 6'], ['6add9', '1 3 5 6 9']],
+  Sevenths: [['7', '1 3 5 ♭7'], ['maj7', '1 3 5 7'], ['m7', '1 ♭3 5 ♭7'], ['m7♭5', '1 ♭3 ♭5 ♭7'], ['dim7', '1 ♭3 ♭5 ♭♭7'], ['7sus4', '1 4 5 ♭7']],
+  'More sevenths': [['mMaj7', '1 ♭3 5 7'], ['dimMaj7', '1 ♭3 ♭5 7'], ['augMaj7', '1 3 ♯5 7'], ['7♭5', '1 3 ♭5 ♭7'], ['7♯5', '1 3 ♯5 ♭7']],
+  'Ninths & adds': [['add9', '1 3 5 9'], ['madd9', '1 ♭3 5 9'], ['9', '1 3 5 ♭7 9'], ['maj9', '1 3 5 7 9'], ['m9', '1 ♭3 5 ♭7 9'], ['mMaj9', '1 ♭3 5 7 9']],
+  Elevenths: [['11', '1 3 5 ♭7 9 11'], ['maj11', '1 3 5 7 9 11'], ['m11', '1 ♭3 5 ♭7 9 11']],
+};
+export const CHORDS = Object.values(CHORD_GROUPS).flat();
+const FORMULAS = Object.fromEntries(CHORDS);
+
+// One chord on a root, ready for chordShapes: its name, type and spelled tones.
+// Every chord on a root shares the root's name, the one its major triad spells best.
+export function chordNotes(root, type, accidentals = 'both') {
+  const tones = spell(spellRoot(root, ['1', '3', '5'], accidentals)[0].name, FORMULAS[type].split(' '));
+  return { name: `${tones[0].name}${type === 'maj' ? '' : type}`, type, tones };
+}
 
 // Every chord built on a note of the scale that uses only its notes. Enharmonics count.
 export function scaleChords(notes) {
