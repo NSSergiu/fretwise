@@ -5,8 +5,8 @@ const ROW = 56;
 const LABEL = 76; // string on/off buttons
 const NUT = 120; // open strings are played between LABEL and here
 const END = WIDTH - 8;
-// 1 is true-to-life fret spacing; higher exaggerates the narrowing.
-const SPACING = 1.15;
+// 1 is true-to-life fret spacing; lower evens the frets out so the high ones are not crammed.
+const SPACING = 0.65;
 // String gauges, thinnest first. A guitar's three thinnest strings are plain steel, the rest are wound.
 const GAUGES = { guitar: [1.7, 2.1, 2.6, 3.2, 4, 4.9, 5.8, 6.8], bass: [4.5, 5.5, 6.6, 7.8, 9] };
 const PLAIN = { guitar: 3, bass: 0 };
@@ -205,6 +205,11 @@ export function createFretboard(container, { tuning, family, accidentals, string
 
   return {
     mark,
+    // What is marked now, so a redraw can put it back.
+    marks: () => [...cells.values()].flatMap(({ group, text, string, fret }) => {
+      const kind = ['correct', 'wrong', 'target'].find((k) => group.classList.contains(k));
+      return kind ? [{ string, fret, kind, label: text.textContent }] : [];
+    }),
     clear: () => cells.forEach(({ group, string, fret }) => {
       group.classList.remove('asked');
       mark(string, fret);

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { answerFind, answerName, newRound, noteOf, positions, record } from '../js/game.js';
+import { answerFind, answerName, newRound, stillValid, noteOf, positions, record } from '../js/game.js';
 import { sanitize } from '../js/storage.js';
 import { INSTRUMENTS } from '../js/theory.js';
 
@@ -76,4 +76,12 @@ test('saved instrument, tuning and strings are checked', () => {
   assert.equal(bad.strings.length, 8);
   const old = sanitize({ settings: { wood: 'ebony', strings: [0, 5] } }).settings;
   assert.deepEqual([old.instrument, old.tuning, old.strings], ['guitar6', tuning, [0, 5]]);
+});
+
+test('a question stays unless the new settings rule it out', () => {
+  const round = newRound(settings, undefined, () => 0); // string 0, fret 0
+  assert.ok(stillValid(round, { ...settings, tuning: [...tuning], to: 24 }));
+  assert.ok(!stillValid(round, { ...settings, from: 1 }));
+  assert.ok(!stillValid(round, { ...settings, strings: [1] }));
+  assert.ok(!stillValid(round, { ...settings, tuning: INSTRUMENTS.guitar6.tunings['Drop D'] }));
 });

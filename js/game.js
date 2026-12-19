@@ -26,6 +26,12 @@ export function newRound(settings, previous, random = Math.random) {
   return { note: noteOf(tuning, position.string, position.fret), position, tuning, mistakes: 0 };
 }
 
+// Whether the question can stay on screen after a settings change.
+export function stillValid({ tuning, position }, settings) {
+  return `${tuning}` === `${settings.tuning}` && settings.strings.includes(position.string)
+    && position.fret >= settings.from && position.fret <= settings.to;
+}
+
 // Any fret on the asked string that gives the note counts (frets 12 apart repeat).
 export function answerFind(round, string, fret) {
   if (string === round.position.string && noteOf(round.tuning, string, fret) === round.note) return 'done';

@@ -200,7 +200,7 @@ footer a { color: var(--muted); }
   color: var(--tolex);
   font: 700 18px "Bricolage", system-ui, sans-serif;
 }
-.setup .segmented { flex-wrap: wrap; justify-content: center; gap: var(--s2); }
+.setup .segmented { justify-content: center; gap: var(--s2); }
 .setup .segmented span { border: 2px solid var(--tolex); background: var(--pickguard); box-shadow: 0 4px 0 var(--tolex); }
 .setup .segmented input:checked + span { transform: translateY(2px); box-shadow: 0 2px 0 var(--tolex); }
 .game .segmented input:checked + span { background: var(--gold); color: var(--tolex); box-shadow: inset 0 0 0 2px var(--tolex); font-weight: 700; }
@@ -213,7 +213,7 @@ footer a { color: var(--muted); }
 @keyframes pop { 50% { scale: 1.08; } }
 .stage #replay { margin-top: var(--s1); }
 
-.stage #board { max-width: 1500px; margin: var(--s2) auto 0; }
+.stage #board { max-width: 1900px; margin: var(--s2) calc(var(--s2) - var(--s3)) 0; }
 .stage .fret-number { fill: var(--pickguard); }
 .stage .fret-number.marker { fill: var(--gold); }
 .stage .cell.off.open .hit { fill: var(--lake-blue); }
@@ -263,11 +263,36 @@ footer a { color: var(--muted); }
   padding: var(--s5) var(--s3);
   background: var(--surf-green);
   color: var(--tolex);
+  font-size: 19px;
 }
 .setup h2 { margin: 0 0 var(--s4); font-size: clamp(30px, 4vw, 44px); line-height: 1.1; }
-.setup #options { display: flex; flex-wrap: wrap; justify-content: center; max-width: 1080px; margin: 0 auto; padding: 0; border: 0; gap: var(--s4) var(--s5); }
-.setup #options legend { color: var(--tolex); font-weight: 700; margin-bottom: var(--s2); }
-.setup .range select { border: 2px solid var(--tolex); box-shadow: 0 5px 0 var(--tolex); background: var(--pickguard); color: var(--tolex); min-height: 52px; margin-inline: var(--s1); }
+/* One grid for both groups, so every setting sits in a column with the ones below it. */
+.setup #options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(max-content, 1fr));
+  align-items: start;
+  gap: var(--s4) var(--s3);
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.setup #options fieldset { min-width: 0; }
+.setup #options legend { width: 100%; margin-bottom: var(--s2); text-align: center; color: var(--tolex); font-size: 21px; font-weight: 700; }
+.setup h3 { grid-column: 1 / -1; margin: 0; font-size: 27px; }
+.setup h3 ~ h3 { margin-top: var(--s4); }
+.setup .segmented { flex-wrap: nowrap; }
+.setup .segmented span { min-height: 48px; padding: 0 12px; white-space: nowrap; }
+.setup .range { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s2); }
+.setup .range select { min-height: 48px; border: 2px solid var(--tolex); box-shadow: 0 4px 0 var(--tolex); background: var(--pickguard); color: var(--tolex); }
+.setup select[name="instrument"], .setup select[name="tuning"] { width: 100%; max-width: 250px; }
+.setup select[name="from"], .setup select[name="to"] { width: 104px; }
+#string-pitches { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: var(--s2) var(--s1); width: 100%; max-width: 250px; margin-top: var(--s1); }
+.setup #string-pitches select { min-width: 0; min-height: 44px; padding: 0 var(--s1); }
+@media (max-width: 1260px) {
+  .setup #options { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 640px; }
+}
+@media (max-width: 620px) {
+  .setup #options { grid-template-columns: minmax(0, 1fr); }
+}
 
 .game footer { padding: var(--s4) var(--s2); background: var(--lake-blue); }
 .game footer a { color: var(--pickguard); }
@@ -277,14 +302,9 @@ footer a { color: var(--muted); }
   .stage .stats { gap: var(--s2); }
   .stage .stats div { width: calc(33.333% - var(--s2)); }
   .stage .stats dt { font-size: 12px; }
-  .setup #options #string-pitches select { width: 54px; padding: 0; text-align: center; }
 }
 
 .side-dot { fill: #221a14; }
-.setup h3 { flex-basis: 100%; margin: 0; font-size: 20px; }
-.setup h3 ~ h3 { margin-top: var(--s3); }
-#string-pitches { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s1); margin-top: var(--s3); max-width: 520px; margin-inline: auto; }
-.setup #string-pitches select { min-height: 44px; margin: 0; padding: 0 var(--s1); }
 
 /* Volume lives in a corner button, so it is at hand without unbalancing the stage. */
 #volume-button, #volume-pop {

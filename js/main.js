@@ -1,7 +1,7 @@
 import {
   INSTRUMENTS, LONG_NECK, SHORT_NECK, noteName, pitchName, pitchRange, sampleName, stringName, tuningName,
 } from './theory.js';
-import { answerFind, answerName, newRound, noteOf, record } from './game.js';
+import { answerFind, answerName, newRound, noteOf, record, stillValid } from './game.js';
 import { createFretboard } from './fretboard.js';
 import { load, save } from './storage.js';
 import { playEffect, playSample, setVolume } from './sound.js';
@@ -14,6 +14,7 @@ let board;
 let round;
 let timer;
 let locked = false;
+let customTuning = false; // chosen in the list, even while the strings still match a preset
 
 const name = (pc) => noteName(pc, settings.accidentals);
 const family = () => INSTRUMENTS[settings.instrument].family;
@@ -24,13 +25,23 @@ function say(text, kind = '') {
   $('#feedback').className = kind;
 }
 
-function playNote() {
+async function playNote() {
   const { string, fret } = round.position;
-  playSample(sampleName(family(), settings.tuning[string] + fret));
+  const played = await playSample(sampleName(family(), settings.tuning[string] + fret));
+  if (!played) say('Could not load the sound. Check your connection.', 'bad');
 }
 
 function showStats() {
   for (const [id, value] of Object.entries(stats)) $(`#${id}`).textContent = value;
+}
+
+// Words the question and lights its string on the current board.
+function ask() {
+  const find = settings.mode === 'find';
+  $('#prompt').textContent = find
+    ? `Find ${name(round.note)} on the ${onString(round.position.string)}`
+    : 'Which note is this?';
+  if (find) board.highlight(round.position.string);
 }
 
 function next() {
@@ -41,14 +52,11 @@ function next() {
   say('');
   for (const button of $('#answers').children) button.className = '';
   const { string, fret } = round.position;
-  if (settings.mode === 'find') {
-    $('#prompt').textContent = `Find ${name(round.note)} on the ${onString(string)}`;
-    board.highlight(string);
-  } else {
-    $('#prompt').textContent = 'Which note is this?';
+  if (settings.mode === 'name') {
     board.mark(string, fret, 'target', '?');
     say(`${onString(string)}, fret ${fret}`);
   }
+  ask();
   playNote();
 }
 
@@ -107,8 +115,9 @@ function toggleString(string) {
   board.focusToggle(string);
 }
 
-// Redraws everything that depends on the settings.
+// Redraws everything that depends on the settings. The note stays unless the change rules it out.
 function apply() {
+  const marks = board?.marks() ?? [];
   board = createFretboard($('#board'), {
     ...settings,
     family: family(),
@@ -118,15 +127,12 @@ function apply() {
     onToggle: toggleString,
   });
   $('#answers').hidden = settings.mode !== 'name';
-  $('#answers').replaceChildren(...Array.from({ length: 12 }, (_, pc) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = name(pc);
-    button.addEventListener('click', () => pickNote(pc, button));
-    return button;
-  }));
-  round = undefined;
-  next();
+  [...$('#answers').children].forEach((button, pc) => { button.textContent = name(pc); });
+  if (!round || !stillValid(round, settings)) return next();
+  for (const { string, fret, kind, label } of marks) {
+    if (fret <= maxFret()) board.mark(string, fret, kind, label);
+  }
+  ask();
 }
 
 // The tuning lists depend on the instrument, so they are only rebuilt when it changes (keeps focus).
@@ -134,9 +140,9 @@ function fillTuning() {
   const box = $('#string-pitches');
   if (box.dataset.instrument !== settings.instrument) {
     box.dataset.instrument = settings.instrument;
-    const custom = new Option('Custom');
-    custom.disabled = true;
-    form.tuning.replaceChildren(...Object.keys(INSTRUMENTS[settings.instrument].tunings).map((t) => new Option(t)), custom);
+    box.style.setProperty('--cols', Math.ceil(settings.tuning.length / 2)); // always two rows
+    const presets = Object.keys(INSTRUMENTS[settings.instrument].tunings);
+    form.tuning.replaceChildren(...[...presets, 'Custom'].map((t) => new Option(t)));
     box.replaceChildren(...settings.tuning.map((_, string) => {
       const select = document.createElement('select');
       select.dataset.string = string;
@@ -147,7 +153,9 @@ function fillTuning() {
     }));
   }
   form.instrument.value = settings.instrument;
-  form.tuning.value = tuningName(settings.instrument, settings.tuning);
+  const custom = customTuning || tuningName(settings.instrument, settings.tuning) === 'Custom';
+  form.tuning.value = custom ? 'Custom' : tuningName(settings.instrument, settings.tuning);
+  box.hidden = !custom;
   [...box.children].forEach((select, string) => {
     for (const option of select.options) {
       const pitch = Number(option.value);
@@ -173,6 +181,12 @@ function fillForm() {
   $(`input[name="mode"][value="${settings.mode}"]`).checked = true;
 }
 
+$('#answers').append(...Array.from({ length: 12 }, (_, pc) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.addEventListener('click', () => pickNote(pc, button));
+  return button;
+}));
 $('#replay').addEventListener('click', playNote);
 $('#volume').addEventListener('input', (event) => {
   settings.volume = Number(event.target.value);
@@ -183,11 +197,13 @@ $('#volume').addEventListener('input', (event) => {
 form.addEventListener('change', (event) => {
   const { target } = event;
   if (target.name === 'instrument') {
+    customTuning = false;
     settings.instrument = target.value;
     settings.tuning = [...INSTRUMENTS[target.value].tunings.Standard];
     settings.strings = [...settings.tuning.keys()];
   } else if (target.name === 'tuning') {
-    settings.tuning = [...INSTRUMENTS[settings.instrument].tunings[target.value]];
+    customTuning = target.value === 'Custom';
+    if (!customTuning) settings.tuning = [...INSTRUMENTS[settings.instrument].tunings[target.value]];
   } else if (target.dataset.string) {
     settings.tuning = settings.tuning.with(Number(target.dataset.string), Number(target.value));
   }
@@ -215,6 +231,7 @@ form.addEventListener('submit', (event) => event.preventDefault());
 
 $('#modes').addEventListener('change', (event) => {
   settings.mode = event.target.value;
+  round = undefined; // the other mode asks a different kind of question
   save(state);
   apply();
 });
