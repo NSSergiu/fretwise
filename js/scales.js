@@ -1,5 +1,5 @@
 import {
-  INSTRUMENTS, SCALE_GROUPS, chordShapes, noteAt, noteName, scaleChords, scaleNotes, scaleSteps,
+  INSTRUMENTS, SCALE_GROUPS, chordShapes, noteAt, noteName, numerals, scaleChords, scaleNotes, scaleSteps,
 } from './theory.js';
 import { createFretboard } from './fretboard.js';
 import { PALETTE, load, save } from './storage.js';
@@ -15,6 +15,8 @@ let board;
 let picked = null; // the chord on the neck, as 'pitch:type'; null shows the whole scale
 let shape = 0; // which of its shapes
 let shapeCount = 0;
+// How a picked chord shows: one 'shape', its notes all over the neck ('chord'), or picked out of the 'scale'.
+let neckView = 'shape';
 
 function toggleString(string) {
   const on = view.strings.includes(string);
@@ -44,12 +46,12 @@ function showIntervals(notes) {
 const keyOf = (chord) => `${chord.tones[0].pc}:${chord.type}`;
 
 // A column of buttons per scale note; only rebuilt when the chords change, so focus stays put.
-function listChords(groups) {
+function listChords(groups, roman) {
   const list = $('#chords');
-  const listed = groups.map(({ root, chords }) => `${root.name}:${chords.map((c) => c.name)}`).join(';');
+  const listed = groups.map(({ root, chords }, i) => `${roman[i]}:${root.name}:${chords.map((c) => c.name)}`).join(';');
   if (list.dataset.listed !== listed) {
     list.dataset.listed = listed;
-    list.innerHTML = groups.map(({ root, chords }) => `<section><h3>${root.name}</h3>${chords.map((chord) =>
+    list.innerHTML = groups.map(({ root, chords }, i) => `<section><h3><span class="numeral">${roman[i]}</span> ${root.name}</h3>${chords.map((chord) =>
       `<button type="button" data-chord="${keyOf(chord)}">${chord.name}</button>`).join('') || '<p>None</p>'}</section>`).join('');
   }
   for (const button of list.querySelectorAll('button')) {
@@ -58,9 +60,10 @@ function listChords(groups) {
 }
 
 // Fills the bar above the neck and returns what to mark: the picked shape, or nothing.
-function showChord(chord, notes) {
+function showChord(chord, notes, roman) {
   $('#chordbar').hidden = !chord;
   if (!chord) return null;
+  $('#chord-numeral').textContent = roman;
   const shapes = chordShapes(settings.tuning, chord, view);
   shapeCount = shapes.length;
   shape = Math.min(shape, Math.max(0, shapeCount - 1));
@@ -70,6 +73,8 @@ function showChord(chord, notes) {
   $('#shape-count').textContent = shapeCount ? `Shape ${shape + 1} of ${shapeCount}` : 'No shapes';
   $('#shape-frets').textContent = frets.map((fret) => fret ?? 'x').join(' ');
   $('#prev').disabled = $('#next').disabled = shapeCount < 2;
+  $('.shapes').hidden = neckView !== 'shape';
+  if (neckView !== 'shape') return null;
   if (!shapeCount) $('#feedback').textContent = 'No shape fits these strings and frets';
   return frets;
 }
@@ -86,9 +91,11 @@ function draw() {
 
   showIntervals(notes);
   const groups = scaleChords(notes);
-  listChords(groups);
-  const chord = groups.flatMap((group) => group.chords).find((c) => keyOf(c) === picked);
-  const frets = showChord(chord, notes);
+  const roman = numerals(notes);
+  listChords(groups, roman);
+  const column = groups.findIndex((group) => group.chords.some((c) => keyOf(c) === picked));
+  const chord = groups[column]?.chords.find((c) => keyOf(c) === picked);
+  const frets = showChord(chord, notes, roman[column]);
 
   board = createFretboard($('#board'), {
     ...settings,
@@ -102,14 +109,16 @@ function draw() {
   const byPitch = new Map(notes.map((note) => [note.pc, note]));
   for (const string of view.strings) {
     for (let fret = view.from; fret <= view.to; fret++) {
-      if (frets && frets[string] !== fret) continue;
       const note = byPitch.get(noteAt(settings.tuning[string], fret));
       if (!note) continue;
       // With a chord on the neck, the ring and the degrees count from the chord's root.
       const tone = chord?.tones.find((t) => t.pc === note.pc);
-      const label = view.labels === 'degrees' ? (tone ?? note).degree : note.name;
-      const isRoot = tone ? tone === chord.tones[0] : !note.semitones;
-      board.mark(string, fret, isRoot ? 'root' : 'scale', label, PALETTE[view.colors[note.semitones]]);
+      if (chord && neckView !== 'scale' && (frets ? frets[string] !== fret : !tone)) continue;
+      const faint = chord && !tone;
+      // A faded note keeps its name but not a degree, which would clash with the chord's.
+      const label = view.labels === 'degrees' ? (faint ? '' : (tone ?? note).degree) : note.name;
+      const isRoot = tone ? tone === chord.tones[0] : !chord && !note.semitones;
+      board.mark(string, fret, faint ? 'faint' : isRoot ? 'root' : 'scale', label, PALETTE[view.colors[note.semitones]]);
     }
   }
 }
@@ -149,6 +158,10 @@ for (const [id, step] of [['#prev', -1], ['#next', 1]]) {
     draw();
   });
 }
+$('#neck-view').addEventListener('change', ({ target }) => {
+  neckView = target.value;
+  draw();
+});
 $('#show-scale').addEventListener('click', () => {
   const button = $(`#chords [data-chord="${picked}"]`);
   picked = null;

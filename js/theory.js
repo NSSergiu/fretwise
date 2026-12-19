@@ -170,6 +170,25 @@ export function scaleChords(notes) {
   }));
 }
 
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+
+// A roman numeral per scale note, cased by its triad: upper major, lower minor, ° diminished, + augmented.
+// Seven-note scales stack the scale's own thirds; others take the first triad that fits,
+// or failing that just the third that is there.
+export function numerals(notes) {
+  const has = new Set(notes.map((note) => note.pc));
+  return notes.map((note, i) => {
+    const up = (pc) => (pc - note.pc + 12) % 12;
+    const fits = ([third, fifth]) => has.has((note.pc + third) % 12) && has.has((note.pc + fifth) % 12);
+    const [third, fifth] = notes.length === 7
+      ? [up(notes[(i + 2) % 7].pc), up(notes[(i + 4) % 7].pc)]
+      : [[4, 7], [3, 7], [3, 6], [4, 8]].find(fits) ?? [has.has((note.pc + 3) % 12) && !has.has((note.pc + 4) % 12) ? 3 : 4, 7];
+    const number = ROMAN[Number(note.degree.at(-1)) - 1];
+    const quality = third === 3 ? { 6: '°' } : { 8: '+' };
+    return note.degree.slice(0, -1) + (third === 3 ? number.toLowerCase() : number) + (quality[fifth] ?? '');
+  });
+}
+
 const REACH = 3; // frets between the lowest and highest fretted note
 
 // One finger per note, except that the lowest fret can be barred below no open string.

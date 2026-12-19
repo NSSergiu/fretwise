@@ -313,9 +313,9 @@ footer a { color: var(--muted); }
 .picker select { min-height: 52px; border: 2px solid var(--tolex); border-radius: 999px; box-shadow: 0 5px 0 var(--tolex); color: var(--tolex); font: 700 18px "Bricolage", system-ui, sans-serif; }
 .picker option, .picker optgroup { background: var(--pickguard); color: var(--tolex); }
 .cell.root .dot, .cell.scale .dot { opacity: 1; }
-.cell.scale circle { fill: var(--dot, var(--pickguard)); stroke: var(--tolex); }
+.cell.scale circle, .cell.faint circle { fill: var(--dot, var(--pickguard)); stroke: var(--tolex); }
 .cell.root circle { fill: var(--dot, var(--pickguard)); stroke: var(--tolex); stroke-width: 5; }
-.cell.root text, .cell.scale text { fill: var(--tolex); }
+.cell.root text, .cell.scale text, .cell.faint text { fill: var(--tolex); }
 .setup .hint, #palette, #intervals { grid-column: 1 / -1; }
 .setup .hint { margin: 0; }
 #palette, #intervals { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); }
@@ -365,7 +365,6 @@ html:has(body.game) { scroll-padding-bottom: 96px; }
 #chordbar button, #chords button { min-height: 44px; border: 2px solid var(--tolex); background: var(--gold); box-shadow: 0 4px 0 var(--tolex); color: var(--tolex); font-weight: 700; cursor: pointer; }
 .shapes button { min-width: 44px; padding: 0; font-size: 26px; }
 #chordbar button:disabled { opacity: 0.4; cursor: default; }
-#show-scale { padding: 0 var(--s3); }
 #chords-title { margin: var(--s5) 0 0; font-size: clamp(30px, 4vw, 44px); line-height: 1.1; }
 .stage .hint { margin: var(--s1) 0 var(--s3); }
 #chords { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--s3) var(--s2); }
@@ -374,3 +373,12 @@ html:has(body.game) { scroll-padding-bottom: 96px; }
 #chords p { margin: 0; }
 #chords button { padding: 0 var(--s1); background: var(--pickguard); }
 #chords button[aria-pressed="true"] { transform: translateY(2px); box-shadow: 0 2px 0 var(--tolex); background: var(--gold); }
+.shapes[hidden] { display: none; }
+#show-scale { padding: 0 var(--s3); }
+#neck-view { flex-wrap: wrap; justify-content: center; max-width: 100%; margin: 0; border-radius: 24px; box-shadow: none; }
+#neck-view span { white-space: nowrap; }
+/* Scale notes outside the chord stay on the neck as a faded map. */
+.cell.faint .dot { opacity: 0.4; }
+/* The numeral sits on its own line above the note, set like the scale's degree it is. */
+#chords .numeral { display: block; font-size: 22px; font-style: italic; color: var(--gold); }
+#chord-numeral { margin-right: var(--s1); font: italic 800 24px/1 "Bricolage", system-ui, sans-serif; color: var(--lake-blue); }

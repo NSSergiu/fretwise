@@ -57,12 +57,17 @@
       <h1 id="title" aria-live="polite"></h1>
       <p id="feedback" role="status"></p>
       <div id="chordbar" role="group" aria-label="Chord on the neck" hidden>
-        <p class="chord" aria-live="polite"><strong id="chord-name"></strong> <span id="chord-notes"></span></p>
+        <p class="chord" aria-live="polite"><span id="chord-numeral" title="Scale degree"></span> <strong id="chord-name"></strong> <span id="chord-notes"></span></p>
         <div class="shapes">
           <button type="button" id="prev" aria-label="Previous shape">‹</button>
           <p aria-live="polite"><span id="shape-count"></span> <span id="shape-frets"></span></p>
           <button type="button" id="next" aria-label="Next shape">›</button>
         </div>
+        <fieldset id="neck-view" class="pill segmented"><legend class="sr-only">Show the chord as</legend>
+          <label><input type="radio" name="neck-view" value="shape" checked><span>One shape</span></label>
+          <label><input type="radio" name="neck-view" value="chord"><span>Whole neck</span></label>
+          <label><input type="radio" name="neck-view" value="scale"><span>In the scale</span></label>
+        </fieldset>
         <button type="button" id="show-scale">Show scale</button>
       </div>
       <div id="board"></div>

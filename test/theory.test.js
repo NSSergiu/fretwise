@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import {
   INSTRUMENTS, LONG_NECK, noteAt, noteName, pitchRange, sampleName, stringLetter, stringName, tuningName,
-  SCALES, scaleNotes, scaleSteps, CHORDS, chordShapes, scaleChords,
+  SCALES, scaleNotes, scaleSteps, CHORDS, chordShapes, numerals, scaleChords,
 } from '../js/theory.js';
 
 const STANDARD = INSTRUMENTS.guitar6.tunings.Standard;
@@ -136,4 +136,14 @@ test('switched-off strings are left alone', () => {
   const shapes = chordShapes(STANDARD, chord('A'), { ...FULL, strings: [2, 3, 4] });
   assert.ok(shapes.length);
   assert.ok(shapes.every((shape) => [0, 1, 5].every((s) => shape[s] === null)));
+});
+
+test('roman numerals follow each triad of the scale', () => {
+  const roman = (root, scale) => numerals(scaleNotes(root, scale)).join(' ');
+  assert.equal(roman(9, 'Major'), 'I ii iii IV V vi vii°');
+  assert.equal(roman(9, 'Natural Minor'), 'i ii° ♭III iv v ♭VI ♭VII');
+  assert.equal(roman(9, 'Harmonic Minor'), 'i ii° ♭III+ iv V ♭VI vii°');
+  assert.equal(roman(0, 'Lydian'), 'I II iii ♯iv° V vi vii');
+  assert.equal(roman(0, 'Minor Pentatonic'), 'i ♭III IV v ♭VII');
+  assert.equal(roman(0, 'Whole Tone'), 'I+ II+ III+ ♯IV+ ♯V+ ♭VII+');
 });

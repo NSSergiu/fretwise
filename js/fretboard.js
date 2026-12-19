@@ -9,7 +9,7 @@ const END = WIDTH - 8;
 const SPACING = 0.65;
 // String gauges, thinnest first. A guitar's three thinnest strings are plain steel, the rest are wound.
 const GAUGES = { guitar: [1.7, 2.1, 2.6, 3.2, 4, 4.9, 5.8, 6.8], bass: [4.5, 5.5, 6.6, 7.8, 9] };
-const KINDS = ['correct', 'wrong', 'target', 'root', 'scale'];
+const KINDS = ['correct', 'wrong', 'target', 'root', 'scale', 'faint'];
 const PLAIN = { guitar: 3, bass: 0 };
 const MARKERS = [3, 5, 7, 9, 12, 15, 17, 19, 21, 24];
 // Wood: edge and centre colour, then how strong the grain is.
