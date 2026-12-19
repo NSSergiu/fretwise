@@ -15,5 +15,5 @@
 ## Don't forget
 - Lessons were taken off the home page (2026-12-19); it now links Scales and Chords instead. Bring them back when written.
 - The "Interval Ear" and "Chord Builder" games are still placeholders.
-- Make the GitHub repo public: until then nobody can star it and the star buttons show no count.
+- Rename the GitHub repo to `fretwise` (the site already links `NSSergiu/fretwise`), then make it public: until then nobody can star it and the star buttons show no count.
 - Merge `feat/fretboard-game` (and then `feat/scales`, which now holds the Chords page) into `main` so the site goes live.

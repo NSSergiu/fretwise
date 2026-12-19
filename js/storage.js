@@ -1,6 +1,6 @@
 import { CHORDS, INSTRUMENTS, LONG_NECK, SCALES, SHORT_NECK, pitchRange } from './theory.js';
 
-export const STORAGE_KEY = 'guitar-theory';
+export const STORAGE_KEY = 'fretwise';
 
 // Highlight colours, all light enough for dark text.
 export const PALETTE = {
