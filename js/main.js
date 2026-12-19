@@ -3,7 +3,7 @@ import { answerFind, answerName, newRound, noteOf, record, stillValid } from './
 import { createFretboard } from './fretboard.js';
 import { load, save } from './storage.js';
 import { playEffect, playSample, setVolume } from './sound.js';
-import { createSetup, maxFret } from './setup.js';
+import { createSetup, maxFret, toggleString } from './setup.js';
 
 const state = load();
 const { settings, stats } = state;
@@ -99,13 +99,8 @@ function pickNote(pc, button) {
   save(state);
 }
 
-function toggleString(string) {
-  const on = settings.strings.includes(string);
-  if (on && settings.strings.length === 1) return say('Keep at least one string on');
-  settings.strings = on
-    ? settings.strings.filter((s) => s !== string)
-    : [...settings.strings, string].sort();
-  save(state);
+function onToggle(string) {
+  if (!toggleString(state, settings, string)) return;
   apply();
   board.focusToggle(string);
 }
@@ -119,7 +114,7 @@ function apply() {
     max: maxFret(settings),
     interactive: settings.mode === 'find',
     onPick: pickCell,
-    onToggle: toggleString,
+    onToggle,
   });
   $('#answers').hidden = settings.mode !== 'name';
   [...$('#answers').children].forEach((button, pc) => { button.textContent = name(pc); });

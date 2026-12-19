@@ -2,12 +2,28 @@
 import {
   INSTRUMENTS, LONG_NECK, SHORT_NECK, noteName, pitchName, pitchRange, tuningName,
 } from './theory.js';
-import { PALETTE, save } from './storage.js';
+import { PALETTE, STORAGE_KEY, save } from './storage.js';
 
 export const maxFret = (settings) => (settings.extended ? LONG_NECK : SHORT_NECK);
 
+// Turns a string on or off in this page's view, keeping at least one on. False when refused.
+export function toggleString(state, view, string) {
+  const on = view.strings.includes(string);
+  if (on && view.strings.length === 1) {
+    const feedback = document.querySelector('#feedback');
+    feedback.textContent = 'Keep at least one string on';
+    feedback.className = '';
+    return false;
+  }
+  view.strings = on ? view.strings.filter((s) => s !== string) : [...view.strings, string].sort();
+  save(state);
+  return true;
+}
+
 // Coming back with the Back button would show, and then save, settings another page has since changed.
 addEventListener('pageshow', (event) => { if (event.persisted) location.reload(); });
+// Same for another tab saving: this page's next save would undo that tab's changes.
+addEventListener('storage', (event) => { if (event.key === STORAGE_KEY) location.reload(); });
 
 const markup = (title, frets) => `
 <h2>Set up your neck</h2>

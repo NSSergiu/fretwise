@@ -13,27 +13,54 @@
   --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 32px; --s6: 48px;
   --radius: 12px;
   --fast: 200ms ease-out;
-  /* Guitar finishes: the same in light and dark mode. */
-  --lake-blue: #2b5c9e;
-  --surf-green: #7cc4ae;
-  --fiesta-red: #e2483d;
-  --gold: #e8b64c;
+  /* Colour bands. The default finish is Lake Placid Blue; the others follow. */
+  --band: #2b5c9e;
+  --on-band: #fbfaf7;
+  --hero: var(--band);
+  --band-2: #7cc4ae;
+  --on-band-2: #1a1a1a;
+  --hot: #e2483d;
+  --cta: #e8b64c;
   --pickguard: #fbfaf7;
   --tolex: #1a1a1a;
+  --swatch: var(--band);
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #101013;
-    --surface: #1c1c20;
-    --text: #f5f5f7;
-    --muted: #a6a6ad;
-    --line: #38383f;
-    --accent: #86c5ee;
-    --on-accent: #0b1a24;
-    --good: #55d17a;
-    --bad: #ff8a80;
-    --on-state: #101013;
-  }
+
+/* Guitar finishes, picked in the header (js/header.js). Each one restyles the whole site. */
+:root[data-finish="sunburst"] {
+  --bg: #f7eedb; --surface: #fffaf0; --text: #2a1408; --muted: #6e5240; --line: #e0cfae;
+  --accent: #9a4214; --on-accent: #fff4dc;
+  --band: #3a1c0c; --on-band: #fff4dc;
+  --hero: radial-gradient(ellipse 75% 130% at 50% 100%, #f6c048 0%, #e08a22 25%, #9a4214 52%, #3a1c0c 82%);
+  --band-2: #e9a23b; --on-band-2: #2a1408;
+  --hot: #d8492f; --cta: #f6c048; --pickguard: #fff4dc; --tolex: #2a1408;
+  --swatch: radial-gradient(circle at 50% 60%, #f6c048 0 20%, #e08a22 40%, #9a4214 62%, #3a1c0c 80%);
+}
+:root[data-finish="goldtop"] {
+  --bg: #f7f1e3; --surface: #fffdf6; --text: #2b1a10; --muted: #6b5a44; --line: #e4d8bb;
+  --accent: #5a2416; --on-accent: #f3e6c4;
+  --band: #b8943a; --on-band: #2b1a10;
+  --hero: linear-gradient(180deg, #b8943a, #e6c870 45%, #b8943a);
+  --band-2: #5a2416; --on-band-2: #f3e6c4;
+  --hot: #d9553a; --cta: #f3e6c4; --pickguard: #fffaf0; --tolex: #2b1a10;
+  --swatch: linear-gradient(160deg, #e6c870, #a9832e);
+}
+:root[data-finish="olympic"] {
+  --bg: #f8f5ee; --surface: #ffffff; --text: #3b2116; --muted: #7a6152; --line: #e6ddcc;
+  --accent: #7a3a1d; --on-accent: #ffffff;
+  --band: #ece6d6; --on-band: #3b2116;
+  --band-2: #7a3a1d; --on-band-2: #f8f3e6;
+  --hot: #d9603f; --cta: #e0a868; --pickguard: #fffdf8; --tolex: #3b2116;
+}
+:root[data-finish="black"] {
+  --bg: #1d1a17; --surface: #141414; --text: #efe6cf; --muted: #a89f8b; --line: #34302a;
+  --accent: #d4af37; --on-accent: #141414;
+  --good: #55d17a; --bad: #ff8a80; --on-state: #101013;
+  --band: #0b0b0b; --on-band: #efe6cf;
+  --band-2: #efe6cf; --on-band-2: #141414;
+  --hot: #c0392b; --cta: #d4af37; --pickguard: #efe6cf; --tolex: #0a0a0a;
+  color-scheme: dark;
 }
 
 /* Same width with or without a scrollbar, so pages don't shift sideways. */
@@ -70,9 +97,6 @@ header {
   background: var(--surface);
 }
 .brand { color: inherit; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
-nav a { margin-right: var(--s3); }
-nav { flex: 1; }
-nav a { color: var(--muted); text-decoration: none; white-space: nowrap; }
 
 main { max-width: 1900px; margin: 0 auto; padding: var(--s4) var(--s2) var(--s6); text-align: center; }
 
@@ -164,18 +188,18 @@ footer a { color: var(--muted); }
 .stats dt { font-size: 14px; }
 .stats dd { margin: 0; }
 
-/* Game page: the neck lies on a lake-blue stage, the settings sit in a surf-green band. */
+/* Game page: the neck lies on a band stage, the settings sit in the second band. */
 .game main { max-width: none; padding: 0; }
 .game h1, .game h2 { font-family: "Bricolage", system-ui, sans-serif; font-weight: 800; }
 
 /* The stage keeps the same colours in light and dark mode. */
 .stage {
-  --bg: var(--lake-blue);
+  --bg: var(--band);
   --surface: var(--pickguard);
-  --muted: var(--pickguard);
-  --text: var(--pickguard);
+  --muted: var(--on-band);
+  --text: var(--on-band);
   --line: var(--tolex);
-  --accent: var(--gold);
+  --accent: var(--cta);
   --on-accent: var(--tolex);
   --good: #176c31;
   --bad: #b3261e;
@@ -183,11 +207,11 @@ footer a { color: var(--muted); }
   position: relative;
   overflow: hidden;
   padding: var(--s4) var(--s3) var(--s5);
-  background: var(--lake-blue);
-  color: var(--pickguard);
+  background: var(--hero);
+  color: var(--on-band);
 }
 .stage > :not(.deco) { position: relative; }
-.stage :focus-visible, .game footer :focus-visible { outline-color: var(--pickguard); }
+.stage :focus-visible, .game footer :focus-visible { outline-color: var(--on-band); }
 
 .game .pill.segmented {
   display: inline-flex;
@@ -201,9 +225,9 @@ footer a { color: var(--muted); }
   font: 700 18px "Bricolage", system-ui, sans-serif;
 }
 .setup .segmented { justify-content: center; gap: var(--s2); }
-.setup .segmented span { border: 2px solid var(--tolex); background: var(--pickguard); box-shadow: 0 4px 0 var(--tolex); }
+.setup .segmented span { border: 2px solid var(--tolex); background: var(--pickguard); box-shadow: 0 4px 0 var(--tolex); color: var(--tolex); }
 .setup .segmented input:checked + span { transform: translateY(2px); box-shadow: 0 2px 0 var(--tolex); }
-.game .segmented input:checked + span { background: var(--gold); color: var(--tolex); box-shadow: inset 0 0 0 2px var(--tolex); font-weight: 700; }
+.game .segmented input:checked + span { background: var(--cta); color: var(--tolex); box-shadow: inset 0 0 0 2px var(--tolex); font-weight: 700; }
 
 .game h1 { margin-top: var(--s3); font-size: clamp(34px, 5vw, 60px); line-height: 1.05; letter-spacing: -0.03em; }
 .stage #feedback { width: fit-content; max-width: 100%; margin: var(--s2) auto; min-height: 36px; padding: var(--s1) var(--s3); border-radius: 999px; font-weight: 600; }
@@ -214,9 +238,9 @@ footer a { color: var(--muted); }
 .stage #replay { margin-top: var(--s1); }
 
 .stage #board { max-width: 1900px; margin: var(--s2) calc(var(--s2) - var(--s3)) 0; }
-.stage .fret-number { fill: var(--pickguard); }
-.stage .fret-number.marker { fill: var(--gold); }
-.stage .cell.off.open .hit { fill: var(--lake-blue); }
+.stage .fret-number { fill: var(--on-band); }
+.stage .fret-number.marker { fill: var(--cta); }
+.stage .cell.off.open .hit { fill: var(--band); }
 .stage .cell.correct circle { fill: var(--good); }
 .stage .toggle .cap { stroke: var(--tolex); }
 .stage .toggle .edge { fill: var(--tolex); }
@@ -249,20 +273,21 @@ footer a { color: var(--muted); }
   padding: var(--s2);
   border: 2px solid var(--tolex);
   border-radius: 18px;
-  background: var(--gold);
+  background: var(--cta);
   box-shadow: 0 5px 0 var(--tolex);
   color: var(--tolex);
 }
-.stage .stats div:nth-child(2) { background: var(--fiesta-red); }
-.stage .stats div:nth-child(3) { background: var(--surf-green); }
+.stage .stats div:nth-child(2) { background: var(--hot); }
+.stage .stats div:nth-child(3) { background: var(--band-2); }
+.stage .stats div:nth-child(3), .stage .stats div:nth-child(3) dt { color: var(--on-band-2); }
 .stage .stats dt { color: var(--tolex); font-weight: 700; }
 .stage .stats dd { font: 800 34px/1.1 "Bricolage", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 
 .setup {
-  --accent: var(--tolex);
+  --accent: var(--on-band-2);
   padding: var(--s5) var(--s3);
-  background: var(--surf-green);
-  color: var(--tolex);
+  background: var(--band-2);
+  color: var(--on-band-2);
   font-size: 19px;
 }
 .setup h2 { margin: 0 0 var(--s4); font-size: clamp(30px, 4vw, 44px); line-height: 1.1; }
@@ -276,7 +301,7 @@ footer a { color: var(--muted); }
   margin: 0 auto;
 }
 .setup #options fieldset { min-width: 0; }
-.setup #options legend { width: 100%; margin-bottom: var(--s2); text-align: center; color: var(--tolex); font-size: 21px; font-weight: 700; }
+.setup #options legend { width: 100%; margin-bottom: var(--s2); text-align: center; color: var(--on-band-2); font-size: 21px; font-weight: 700; }
 .setup h3 { grid-column: 1 / -1; margin: 0; font-size: 27px; }
 .setup h3 ~ h3 { margin-top: var(--s4); }
 .setup .segmented { flex-wrap: nowrap; }
@@ -294,8 +319,9 @@ footer a { color: var(--muted); }
   .setup #options { grid-template-columns: minmax(0, 1fr); }
 }
 
-.game footer { padding: var(--s4) var(--s2); background: var(--lake-blue); }
-.game footer a { color: var(--pickguard); }
+.game footer { padding: var(--s4) var(--s2); background: var(--band); }
+.game footer { color: var(--on-band); }
+.game footer a:not(.btn) { color: var(--on-band); }
 
 @media (max-width: 480px) {
   .game #answers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -325,7 +351,7 @@ footer a { color: var(--muted); }
 #intervals button[aria-pressed="true"] { transform: translateY(2px); box-shadow: 0 2px 0 var(--tolex); }
 #intervals .absent { border-style: dashed; }
 .facts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s3); margin: var(--s3) 0 0; }
-.facts div { min-width: 240px; max-width: 100%; padding: var(--s2) var(--s4); border: 2px solid var(--tolex); border-radius: 18px; background: var(--gold); box-shadow: 0 5px 0 var(--tolex); color: var(--tolex); }
+.facts div { min-width: 240px; max-width: 100%; padding: var(--s2) var(--s4); border: 2px solid var(--tolex); border-radius: 18px; background: var(--cta); box-shadow: 0 5px 0 var(--tolex); color: var(--tolex); }
 .facts dt { font-size: 14px; font-weight: 700; }
 .facts dd { margin: 0; font: 800 24px/1.3 "Bricolage", system-ui, sans-serif; }
 
@@ -339,7 +365,7 @@ footer a { color: var(--muted); }
   color: var(--tolex);
 }
 #volume-button { bottom: var(--s3); z-index: 2; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border-radius: 50%; }
-#volume-button:hover { background: var(--gold); }
+#volume-button:hover { background: var(--cta); }
 /* Keeps focused controls from scrolling under the corner button. */
 html:has(body.game) { scroll-padding-bottom: 96px; }
 #volume-button path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -348,7 +374,6 @@ html:has(body.game) { scroll-padding-bottom: 96px; }
 #volume-pop input { min-height: 44px; accent-color: var(--tolex); }
 @media (max-width: 480px) {
   header { gap: var(--s2); padding-inline: var(--s3); }
-  nav { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
@@ -363,7 +388,7 @@ html:has(body.game) { scroll-padding-bottom: 96px; }
 #chord-degrees { margin-left: var(--s2); opacity: 0.7; }
 .shapes { display: flex; align-items: center; gap: var(--s2); }
 .shapes p { display: grid; min-width: 150px; font-weight: 700; font-variant-numeric: tabular-nums; }
-#chordbar button, #chords button { min-height: 44px; border: 2px solid var(--tolex); background: var(--gold); box-shadow: 0 4px 0 var(--tolex); color: var(--tolex); font-weight: 700; cursor: pointer; }
+#chordbar button, #chords button { min-height: 44px; border: 2px solid var(--tolex); background: var(--cta); box-shadow: 0 4px 0 var(--tolex); color: var(--tolex); font-weight: 700; cursor: pointer; }
 .shapes button { min-width: 44px; padding: 0; font-size: 26px; }
 #chordbar button:disabled { opacity: 0.4; cursor: default; }
 #chords-title { margin: var(--s5) 0 0; font-size: clamp(30px, 4vw, 44px); line-height: 1.1; }
@@ -373,7 +398,7 @@ html:has(body.game) { scroll-padding-bottom: 96px; }
 #chords h3 { margin: 0; font: 800 28px/1.2 "Bricolage", system-ui, sans-serif; }
 #chords p { margin: 0; }
 #chords button { padding: 0 var(--s1); background: var(--pickguard); }
-#chords button[aria-pressed="true"] { transform: translateY(2px); box-shadow: 0 2px 0 var(--tolex); background: var(--gold); }
+#chords button[aria-pressed="true"] { transform: translateY(2px); box-shadow: 0 2px 0 var(--tolex); background: var(--cta); }
 .shapes[hidden] { display: none; }
 #show-scale { padding: 0 var(--s3); }
 #neck-view { flex-wrap: wrap; justify-content: center; max-width: 100%; margin: 0; border-radius: 24px; box-shadow: none; }
@@ -381,8 +406,8 @@ html:has(body.game) { scroll-padding-bottom: 96px; }
 /* Scale notes outside the chord stay on the neck as a faded map. */
 .cell.faint .dot { opacity: 0.4; }
 /* The numeral sits on its own line above the note, set like the scale's degree it is. */
-#chords .numeral { display: block; font-size: 22px; font-style: italic; color: var(--gold); }
-#chord-numeral { margin-right: var(--s1); font: italic 800 24px/1 "Bricolage", system-ui, sans-serif; color: var(--lake-blue); }
+#chords .numeral { display: block; font-size: 22px; font-style: italic; color: var(--cta); }
+#chord-numeral { margin-right: var(--s1); font: italic 800 24px/1 "Bricolage", system-ui, sans-serif; color: var(--accent); }
 
 /* Chords page: one plate with a row of keys per chord family, like a pedalboard. */
 #types { display: grid; grid-template-columns: max-content 1fr; width: min(100%, 960px); margin: 0 auto; padding: var(--s2) var(--s4); border: 2px solid var(--tolex); border-radius: 24px; background: var(--pickguard); box-shadow: 0 6px 0 var(--tolex); color: var(--tolex); text-align: left; }
@@ -392,7 +417,7 @@ html:has(body.game) { scroll-padding-bottom: 96px; }
 #types section + section > * { border-top: 2px dashed rgb(26 26 26 / 0.2); }
 #types button { min-width: 64px; min-height: 48px; padding: 0 var(--s2); border: 2px solid var(--tolex); background: var(--surface); box-shadow: 0 4px 0 var(--tolex); color: var(--tolex); font: 700 18px "Bricolage", system-ui, sans-serif; cursor: pointer; }
 #types button:hover { background: #fff4d6; }
-#types button[aria-pressed="true"] { transform: translateY(2px); box-shadow: 0 2px 0 var(--tolex); background: var(--gold); }
+#types button[aria-pressed="true"] { transform: translateY(2px); box-shadow: 0 2px 0 var(--tolex); background: var(--cta); }
 #types :focus-visible { outline-color: var(--tolex); }
 @media (max-width: 640px) {
   #types { grid-template-columns: 1fr; padding-inline: var(--s3); }

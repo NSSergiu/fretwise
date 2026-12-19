@@ -3,16 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#2b5c9e">
   <title>Guitar Theory: learn guitar theory through games</title>
-  <meta name="description" content="Free games and lessons for learning guitar theory, starting with the notes on the neck.">
+  <meta name="description" content="Free games, scales and chords for learning guitar theory, starting with the notes on the neck.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><rect width='30' height='30' rx='7' fill='%232b5c9e'/><path fill='none' stroke='%23e8b64c' stroke-width='3' stroke-linecap='round' d='M4 15q3-9 6 0t6 0q3-13 6 0t5 0'/></svg>">
   <link rel="preload" href="fonts/BricolageGrotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <script>try { document.documentElement.dataset.finish = localStorage.getItem('finish') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'black' : 'blue'); } catch {}</script>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/header.css">
   <link rel="stylesheet" href="css/home.css">
   <script type="module" src="js/home.js"></script>
+  <script type="module" src="js/header.js"></script>
 </head>
 <body>
   <!-- Guitar bits used as small decorations. "currentColor" takes the .deco colour. -->
@@ -34,12 +35,37 @@
       Guitar Theory
     </a>
     <nav aria-label="Sections">
-      <a href="#games">Games</a>
-      <a href="scales.html">Scales</a>
-      <a href="chords.html">Chords</a>
-      <a href="#lessons">Lessons <span class="soon">Soon</span></a>
+      <div class="menu">
+        <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-learn">Learn</button>
+        <ul class="drop" id="menu-learn" hidden>
+          <li><a href="scales.html"><b>Scales</b><small>Twenty scales and the chords inside each.</small></a></li>
+          <li><a href="chords.html"><b>Chords</b><small>Every chord on a root, with shapes to play.</small></a></li>
+        </ul>
+      </div>
+      <div class="menu">
+        <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-practice">Practice</button>
+        <ul class="drop" id="menu-practice" hidden>
+          <li><a href="fretboard.html"><b>Fretboard Notes</b><small>Find and name every note.</small></a></li>
+          <li><span class="item" aria-disabled="true"><b>Interval Ear <span class="soon">Soon</span></b></span></li>
+          <li><span class="item" aria-disabled="true"><b>Chord Builder <span class="soon">Soon</span></b></span></li>
+        </ul>
+      </div>
     </nav>
-    <a class="btn small" href="fretboard.html">Play now</a>
+    <div class="tools">
+      <a class="star-pill" href="https://github.com/NSSergiu/Guitar-theory" data-stars aria-label="Star Guitar Theory on GitHub"><span><span class="star" aria-hidden="true">★</span><span class="label">Star</span></span><span class="stars-n" hidden></span></a>
+      <div class="menu">
+        <button type="button" class="menu-btn finish-btn" aria-expanded="false" aria-controls="menu-finish"><span class="finish-dot" aria-hidden="true"></span><span class="label">Finish</span><span class="sr-only"> (colour theme)</span></button>
+        <fieldset class="drop finish-picker" id="menu-finish" hidden>
+          <legend class="sr-only">Guitar finish</legend>
+          <label><input type="radio" name="finish" value="blue"><span class="sw blue" aria-hidden="true"></span>Lake Placid Blue</label>
+          <label><input type="radio" name="finish" value="sunburst"><span class="sw sunburst" aria-hidden="true"></span>Sunburst</label>
+          <label><input type="radio" name="finish" value="goldtop"><span class="sw goldtop" aria-hidden="true"></span>Goldtop</label>
+          <label><input type="radio" name="finish" value="olympic"><span class="sw olympic" aria-hidden="true"></span>Olympic White</label>
+          <label><input type="radio" name="finish" value="black"><span class="sw black" aria-hidden="true"></span>Black &amp; cream</label>
+        </fieldset>
+      </div>
+      <a class="btn small" href="fretboard.html">Play now</a>
+    </div>
   </header>
 
   <main>
@@ -53,7 +79,7 @@
         <div class="actions">
           <a class="btn" href="fretboard.html">Play a game</a>
           <a class="btn plain" href="scales.html">Explore scales</a>
-          <button type="button" class="btn plain" aria-disabled="true">Start the lessons <span class="soon">Soon</span></button>
+          <a class="btn plain" href="chords.html">Explore chords</a>
         </div>
       </div>
     </section>
@@ -85,22 +111,20 @@
 
     <div class="edge from-green to-page" aria-hidden="true"><svg viewBox="0 0 2880 48" preserveAspectRatio="none"><path d="M0 24q90-30 180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0V49H0z"/></svg></div>
 
-    <!-- Placeholder lesson titles: replace when the lessons are written. -->
-    <section id="lessons">
+    <section id="explore">
       <svg class="deco green" viewBox="0 0 100 100" style="--x:18%;--y:60px;--w:34px;--r:-20deg" aria-hidden="true"><use href="#pick"/></svg>
-      <div class="wrap">
-        <h2>Lessons</h2>
-        <div class="trail" data-reveal>
-          <svg class="across" viewBox="0 0 900 60" preserveAspectRatio="none" aria-hidden="true"><path d="M112 30C187 0 262 0 337 30S487 60 562 30S712 0 787 30"/></svg>
-          <svg class="down" viewBox="0 0 60 900" preserveAspectRatio="none" aria-hidden="true"><path d="M30 88C-5 168-5 249 30 329S65 491 30 571S-5 732 30 812"/></svg>
-          <ol class="path">
-            <li>What a note is</li>
-            <li>Sharps and flats</li>
-            <li>Intervals</li>
-            <li>The major scale</li>
-          </ol>
-        </div>
-        <button type="button" class="btn" aria-disabled="true">Start the lessons <span class="soon">Soon</span></button>
+      <div class="wrap narrow">
+        <h2>Explore the neck</h2>
+        <ul class="list" data-reveal>
+          <li>
+            <div><h3>Scales</h3><p>Twenty scales and the chords inside each.</p></div>
+            <a class="btn" href="scales.html">Open<span class="sr-only"> Scales</span></a>
+          </li>
+          <li>
+            <div><h3>Chords</h3><p>Every chord on a root, with shapes to play.</p></div>
+            <a class="btn" href="chords.html">Open<span class="sr-only"> Chords</span></a>
+          </li>
+        </ul>
       </div>
     </section>
 
@@ -138,6 +162,13 @@
     </section>
   </main>
 
-  <footer><a href="sounds/CREDITS.md">Sound credits</a></footer>
+  <footer>
+    <div class="star-cta">
+      <h2>Enjoying Guitar Theory?</h2>
+      <p>A star on GitHub helps other players find it.</p>
+      <a class="btn" href="https://github.com/NSSergiu/Guitar-theory" data-stars><span class="star" aria-hidden="true">★</span> Star on GitHub <span class="stars-n" hidden></span></a>
+    </div>
+    <p><a href="sounds/CREDITS.md">Sound credits</a></p>
+  </footer>
 </body>
 </html>

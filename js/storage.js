@@ -1,6 +1,6 @@
 import { CHORDS, INSTRUMENTS, LONG_NECK, SCALES, SHORT_NECK, pitchRange } from './theory.js';
 
-const KEY = 'guitar-theory';
+export const STORAGE_KEY = 'guitar-theory';
 
 // Highlight colours, all light enough for dark text.
 export const PALETTE = {
@@ -74,7 +74,7 @@ export function sanitize(data) {
 // Storage can be blocked (private mode, site settings); the game still works without it.
 export function load() {
   try {
-    return sanitize(JSON.parse(localStorage.getItem(KEY)));
+    return sanitize(JSON.parse(localStorage.getItem(STORAGE_KEY)));
   } catch {
     return sanitize();
   }
@@ -82,6 +82,6 @@ export function load() {
 
 export function save(state) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {}
 }

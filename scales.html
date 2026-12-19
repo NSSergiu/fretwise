@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#2b5c9e">
   <title>Guitar Theory: scales on the fretboard</title>
   <meta name="description" content="See any scale in any key on a guitar or bass neck.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%235b4bd5'/></svg>">
   <link rel="preload" href="fonts/BricolageGrotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <script>try { document.documentElement.dataset.finish = localStorage.getItem('finish') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'black' : 'blue'); } catch {}</script>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/header.css">
   <script type="module" src="js/scales.js"></script>
+  <script type="module" src="js/header.js"></script>
 </head>
 <body class="game">
   <!-- Guitar bits used as small decorations. "currentColor" takes the .deco colour. -->
@@ -33,12 +34,37 @@
       Guitar Theory
     </a>
     <nav aria-label="Sections">
-      <a href="./#games">Games</a>
-      <a href="scales.html">Scales</a>
-      <a href="chords.html">Chords</a>
-      <a href="./#lessons">Lessons <span class="soon">Soon</span></a>
+      <div class="menu">
+        <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-learn">Learn</button>
+        <ul class="drop" id="menu-learn" hidden>
+          <li><a href="scales.html"><b>Scales</b><small>Twenty scales and the chords inside each.</small></a></li>
+          <li><a href="chords.html"><b>Chords</b><small>Every chord on a root, with shapes to play.</small></a></li>
+        </ul>
+      </div>
+      <div class="menu">
+        <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-practice">Practice</button>
+        <ul class="drop" id="menu-practice" hidden>
+          <li><a href="fretboard.html"><b>Fretboard Notes</b><small>Find and name every note.</small></a></li>
+          <li><span class="item" aria-disabled="true"><b>Interval Ear <span class="soon">Soon</span></b></span></li>
+          <li><span class="item" aria-disabled="true"><b>Chord Builder <span class="soon">Soon</span></b></span></li>
+        </ul>
+      </div>
     </nav>
-    <a class="btn small" href="fretboard.html">Play now</a>
+    <div class="tools">
+      <a class="star-pill" href="https://github.com/NSSergiu/Guitar-theory" data-stars aria-label="Star Guitar Theory on GitHub"><span><span class="star" aria-hidden="true">★</span><span class="label">Star</span></span><span class="stars-n" hidden></span></a>
+      <div class="menu">
+        <button type="button" class="menu-btn finish-btn" aria-expanded="false" aria-controls="menu-finish"><span class="finish-dot" aria-hidden="true"></span><span class="label">Finish</span><span class="sr-only"> (colour theme)</span></button>
+        <fieldset class="drop finish-picker" id="menu-finish" hidden>
+          <legend class="sr-only">Guitar finish</legend>
+          <label><input type="radio" name="finish" value="blue"><span class="sw blue" aria-hidden="true"></span>Lake Placid Blue</label>
+          <label><input type="radio" name="finish" value="sunburst"><span class="sw sunburst" aria-hidden="true"></span>Sunburst</label>
+          <label><input type="radio" name="finish" value="goldtop"><span class="sw goldtop" aria-hidden="true"></span>Goldtop</label>
+          <label><input type="radio" name="finish" value="olympic"><span class="sw olympic" aria-hidden="true"></span>Olympic White</label>
+          <label><input type="radio" name="finish" value="black"><span class="sw black" aria-hidden="true"></span>Black &amp; cream</label>
+        </fieldset>
+      </div>
+      <a class="btn small" href="fretboard.html">Play now</a>
+    </div>
   </header>
 
   <main>
@@ -86,6 +112,17 @@
     <section class="setup">
       <noscript>This page needs JavaScript.</noscript>
     </section>
+
+    <div class="edge from-green to-blue" aria-hidden="true"><svg viewBox="0 0 2880 48" preserveAspectRatio="none"><path d="M0 24q90-30 180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0V49H0z"/></svg></div>
   </main>
+
+  <footer>
+    <div class="star-cta">
+      <h2>Enjoying Guitar Theory?</h2>
+      <p>A star on GitHub helps other players find it.</p>
+      <a class="btn" href="https://github.com/NSSergiu/Guitar-theory" data-stars><span class="star" aria-hidden="true">★</span> Star on GitHub <span class="stars-n" hidden></span></a>
+    </div>
+    <p><a href="sounds/CREDITS.md">Sound credits</a></p>
+  </footer>
 </body>
 </html>

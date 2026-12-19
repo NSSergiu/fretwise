@@ -3,7 +3,7 @@ import {
 } from './theory.js';
 import { createFretboard } from './fretboard.js';
 import { PALETTE, load, save } from './storage.js';
-import { createHighlights, createSetup, maxFret } from './setup.js';
+import { createHighlights, createSetup, maxFret, toggleString } from './setup.js';
 
 const state = load();
 const { settings } = state;
@@ -14,14 +14,8 @@ let shape = 0; // which of the chord's shapes
 let shapeCount = 0;
 let neckView = 'shape'; // one playable 'shape', or the chord's notes all over the neck ('chord')
 
-function toggleString(string) {
-  const on = view.strings.includes(string);
-  if (on && view.strings.length === 1) {
-    $('#feedback').textContent = 'Keep at least one string on';
-    return;
-  }
-  view.strings = on ? view.strings.filter((s) => s !== string) : [...view.strings, string].sort();
-  save(state);
+function onToggle(string) {
+  if (!toggleString(state, view, string)) return;
   draw();
   board.focusToggle(string);
 }
@@ -71,7 +65,7 @@ function draw() {
     max: maxFret(settings),
     interactive: false,
     toggleVerb: 'Show',
-    onToggle: toggleString,
+    onToggle,
   });
   const byPitch = new Map(chord.tones.map((tone) => [tone.pc, tone]));
   for (const string of view.strings) {
