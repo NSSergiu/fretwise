@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import {
   INSTRUMENTS, LONG_NECK, noteAt, noteName, pitchRange, sampleName, stringLetter, stringName, tuningName,
+  SCALES, scaleNotes, scaleSteps,
 } from '../js/theory.js';
 
 const STANDARD = INSTRUMENTS.guitar6.tunings.Standard;
@@ -59,4 +60,26 @@ test('string names follow the tuning', () => {
   assert.deepEqual(STANDARD.map((_, i) => stringLetter(STANDARD, i)), ['E', 'A', 'D', 'G', 'B', 'e']);
   assert.equal(stringName([39], 0), 'E♭');
   assert.equal(stringName([39], 0, 'sharps'), 'D♯');
+});
+
+const names = (root, scale, accidentals) => scaleNotes(root, scale, accidentals).map((n) => n.name).join(' ');
+
+test('scales are spelled with one letter per degree', () => {
+  assert.equal(names(9, 'Major'), 'A B C♯ D E F♯ G♯');
+  assert.equal(names(5, 'Major'), 'F G A B♭ C D E');
+  assert.equal(names(8, 'Natural Minor', 'sharps'), 'G♯ A♯ B C♯ D♯ E F♯');
+  assert.equal(names(8, 'Harmonic Minor', 'sharps'), 'G♯ A♯ B C♯ D♯ E F♯♯');
+  assert.equal(names(1, 'Major'), 'D♭ E♭ F G♭ A♭ B♭ C'); // fewer signs than C♯
+  assert.equal(names(1, 'Natural Minor'), 'C♯ D♯ E F♯ G♯ A B');
+});
+
+test('every scale climbs from its root within one octave', () => {
+  for (const scale of Object.keys(SCALES)) {
+    const semitones = scaleNotes(0, scale).map((n) => n.semitones);
+    assert.equal(semitones[0], 0, scale);
+    assert.ok(semitones.every((s, i) => i === 0 || s > semitones[i - 1]) && semitones.at(-1) < 12, scale);
+    assert.ok(scaleSteps(scale).every(Boolean), scale);
+  }
+  assert.equal(scaleSteps('Major').join(' '), 'W W H W W W H');
+  assert.equal(scaleSteps('Minor Pentatonic').join(' '), 'W+H W W W+H W');
 });

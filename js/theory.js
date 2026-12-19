@@ -75,3 +75,70 @@ export function stringName(tuning, string, accidentals = 'both') {
 export const pitchName = (pitch) => `${FLATS[pitch % 12].replace('♭', 'b')}${Math.floor(pitch / 12) - 1}`;
 
 export const sampleName = (family, pitch) => `${family}/${pitchName(pitch)}`;
+
+// Scales are written as degrees of the major scale, which also fixes how each note is spelled.
+export const SCALE_GROUPS = {
+  'Major and minor': {
+    Major: '1 2 3 4 5 6 7',
+    'Natural Minor': '1 2 ♭3 4 5 ♭6 ♭7',
+    'Harmonic Minor': '1 2 ♭3 4 5 ♭6 7',
+    'Melodic Minor': '1 2 ♭3 4 5 6 7',
+  },
+  Modes: {
+    Dorian: '1 2 ♭3 4 5 6 ♭7',
+    Phrygian: '1 ♭2 ♭3 4 5 ♭6 ♭7',
+    Lydian: '1 2 3 ♯4 5 6 7',
+    Mixolydian: '1 2 3 4 5 6 ♭7',
+    Locrian: '1 ♭2 ♭3 4 ♭5 ♭6 ♭7',
+    'Phrygian Dominant': '1 ♭2 3 4 5 ♭6 ♭7',
+  },
+  'Pentatonic and blues': {
+    'Major Pentatonic': '1 2 3 5 6',
+    'Minor Pentatonic': '1 ♭3 4 5 ♭7',
+    'Major Blues': '1 2 ♭3 3 5 6',
+    'Minor Blues': '1 ♭3 4 ♭5 5 ♭7',
+  },
+  Other: {
+    'Hungarian Minor': '1 2 ♭3 ♯4 5 ♭6 7',
+    'Whole Tone': '1 2 3 ♯4 ♯5 ♭7',
+    'Diminished (W-H)': '1 2 ♭3 4 ♭5 ♭6 6 7',
+    'Diminished (H-W)': '1 ♭2 ♭3 3 ♯4 5 6 ♭7',
+    Augmented: '1 ♭3 3 5 ♯5 7',
+    Chromatic: '1 ♭2 2 ♭3 3 4 ♭5 5 ♭6 6 ♭7 7',
+  },
+};
+export const SCALES = Object.assign({}, ...Object.values(SCALE_GROUPS));
+
+const LETTERS = 'CDEFGAB';
+const MAJOR = [0, 2, 4, 5, 7, 9, 11];
+const count = (text, sign) => text.split(sign).length - 1;
+
+function spell(root, scale) {
+  const letterIndex = LETTERS.indexOf(root[0]);
+  const rootPc = (MAJOR[letterIndex] + count(root, '♯') - count(root, '♭') + 12) % 12;
+  return SCALES[scale].split(' ').map((degree) => {
+    const step = Number(degree.at(-1)) - 1;
+    const semitones = MAJOR[step] + count(degree, '♯') - count(degree, '♭');
+    const pc = (rootPc + semitones) % 12;
+    const index = (letterIndex + step) % 7;
+    const shift = ((pc - MAJOR[index] + 18) % 12) - 6;
+    const name = LETTERS[index] + (shift > 0 ? '♯' : '♭').repeat(Math.abs(shift));
+    return { pc, name, degree, semitones };
+  });
+}
+
+// The notes of a scale, root first. 'both' picks the key spelling that needs the fewest signs.
+export function scaleNotes(root, scale, accidentals = 'both') {
+  if (accidentals === 'sharps') return spell(SHARPS[root], scale);
+  if (accidentals === 'flats') return spell(FLATS[root], scale);
+  const signs = (notes) => notes.reduce((sum, { name }) => sum + name.length - 1, 0);
+  return [USUAL[root], SHARPS[root], FLATS[root]]
+    .map((name) => spell(name, scale))
+    .reduce((best, notes) => (signs(notes) < signs(best) ? notes : best));
+}
+
+// The gaps between neighbouring notes, ending back on the root.
+export function scaleSteps(scale) {
+  const semitones = spell('C', scale).map((note) => note.semitones);
+  return semitones.map((from, i) => ['H', 'W', 'W+H'][(semitones[i + 1] ?? 12) - from - 1]);
+}

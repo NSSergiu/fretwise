@@ -9,7 +9,7 @@ A free web app that teaches guitar theory through games. Hosted on GitHub Pages 
 
 ## Layout
 
-- `index.html`: home page (`css/home.css`, `js/home.js` for animation). `fretboard.html`: the Fretboard Notes game.
+- `index.html`: home page (`css/home.css`, `js/home.js` for animation). `fretboard.html`: the Fretboard Notes game. `scales.html`: the Scales explorer (`js/scales.js`). `js/setup.js`: the neck settings both share.
 - `css/header.css`: header, buttons, wave edges and decorations shared by both pages. Keep the header markup the same on both.
 - `js/theory.js`, `js/game.js`: pure logic, tested. `js/fretboard.js`, `js/main.js`: DOM. `js/sound.js`, `js/storage.js`: audio and saving (`sanitize` is tested).
 - Design tokens (colours, spacing, motion) are at the top of `css/style.css`. The headline font is in `fonts/`.

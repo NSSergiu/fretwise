@@ -85,3 +85,11 @@ test('a question stays unless the new settings rule it out', () => {
   assert.ok(!stillValid(round, { ...settings, strings: [1] }));
   assert.ok(!stillValid(round, { ...settings, tuning: INSTRUMENTS.guitar6.tunings['Drop D'] }));
 });
+
+test('the scales page keeps its own strings and frets', () => {
+  const { settings } = sanitize({ settings: { strings: [0], scales: { root: 9, scale: 'Dorian', labels: 'degrees', from: 3, to: 7 } } });
+  assert.deepEqual(settings.strings, [0]);
+  assert.deepEqual(settings.scales, { root: 9, scale: 'Dorian', labels: 'degrees', strings: [0, 1, 2, 3, 4, 5], from: 3, to: 7 });
+  const bad = sanitize({ settings: { scales: { root: 40, scale: 'Nope', labels: 1, strings: [99] } } }).settings.scales;
+  assert.deepEqual(bad, { root: 0, scale: 'Major', labels: 'notes', strings: [0, 1, 2, 3, 4, 5], from: 0, to: 24 });
+});

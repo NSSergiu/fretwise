@@ -1,20 +1,17 @@
-import {
-  INSTRUMENTS, LONG_NECK, SHORT_NECK, noteName, pitchName, pitchRange, sampleName, stringName, tuningName,
-} from './theory.js';
+import { INSTRUMENTS, noteName, sampleName, stringName } from './theory.js';
 import { answerFind, answerName, newRound, noteOf, record, stillValid } from './game.js';
 import { createFretboard } from './fretboard.js';
 import { load, save } from './storage.js';
 import { playEffect, playSample, setVolume } from './sound.js';
+import { createSetup, maxFret } from './setup.js';
 
 const state = load();
 const { settings, stats } = state;
 const $ = (selector) => document.querySelector(selector);
-const form = $('#options');
 let board;
 let round;
 let timer;
 let locked = false;
-let customTuning = false; // chosen in the list, even while the strings still match a preset
 
 const name = (pc) => noteName(pc, settings.accidentals);
 const family = () => INSTRUMENTS[settings.instrument].family;
@@ -102,8 +99,6 @@ function pickNote(pc, button) {
   save(state);
 }
 
-const maxFret = () => (settings.extended ? LONG_NECK : SHORT_NECK);
-
 function toggleString(string) {
   const on = settings.strings.includes(string);
   if (on && settings.strings.length === 1) return say('Keep at least one string on');
@@ -121,7 +116,7 @@ function apply() {
   board = createFretboard($('#board'), {
     ...settings,
     family: family(),
-    max: maxFret(),
+    max: maxFret(settings),
     interactive: settings.mode === 'find',
     onPick: pickCell,
     onToggle: toggleString,
@@ -130,55 +125,9 @@ function apply() {
   [...$('#answers').children].forEach((button, pc) => { button.textContent = name(pc); });
   if (!round || !stillValid(round, settings)) return next();
   for (const { string, fret, kind, label } of marks) {
-    if (fret <= maxFret()) board.mark(string, fret, kind, label);
+    if (fret <= maxFret(settings)) board.mark(string, fret, kind, label);
   }
   ask();
-}
-
-// The tuning lists depend on the instrument, so they are only rebuilt when it changes (keeps focus).
-function fillTuning() {
-  const box = $('#string-pitches');
-  if (box.dataset.instrument !== settings.instrument) {
-    box.dataset.instrument = settings.instrument;
-    box.style.setProperty('--cols', Math.ceil(settings.tuning.length / 2)); // always two rows
-    const presets = Object.keys(INSTRUMENTS[settings.instrument].tunings);
-    form.tuning.replaceChildren(...[...presets, 'Custom'].map((t) => new Option(t)));
-    box.replaceChildren(...settings.tuning.map((_, string) => {
-      const select = document.createElement('select');
-      select.dataset.string = string;
-      select.setAttribute('aria-label', `Note of string ${settings.tuning.length - string}`);
-      const [low, high] = pitchRange(settings.instrument, string);
-      for (let pitch = low; pitch <= high; pitch++) select.append(new Option('', pitch));
-      return select;
-    }));
-  }
-  form.instrument.value = settings.instrument;
-  const custom = customTuning || tuningName(settings.instrument, settings.tuning) === 'Custom';
-  form.tuning.value = custom ? 'Custom' : tuningName(settings.instrument, settings.tuning);
-  box.hidden = !custom;
-  [...box.children].forEach((select, string) => {
-    for (const option of select.options) {
-      const pitch = Number(option.value);
-      option.text = `${name(pitch % 12).split('/')[0]}${pitchName(pitch).at(-1)}`;
-    }
-    select.value = settings.tuning[string];
-  });
-}
-
-function fillForm() {
-  fillTuning();
-  for (const select of [form.from, form.to]) {
-    if (select.length === maxFret() + 1) continue; // rebuilding would drop keyboard focus
-    select.replaceChildren(...Array.from({ length: maxFret() + 1 }, (_, fret) => new Option(fret, fret)));
-  }
-  form.from.value = settings.from;
-  form.to.value = settings.to;
-  form.accidentals.value = settings.accidentals;
-  form.neck.value = maxFret();
-  form.wood.value = settings.wood;
-  form.markers.value = settings.markers;
-  form.hand.value = settings.leftHanded ? 'left' : 'right';
-  $(`input[name="mode"][value="${settings.mode}"]`).checked = true;
 }
 
 $('#answers').append(...Array.from({ length: 12 }, (_, pc) => {
@@ -194,41 +143,6 @@ $('#volume').addEventListener('input', (event) => {
   save(state);
 });
 
-form.addEventListener('change', (event) => {
-  const { target } = event;
-  if (target.name === 'instrument') {
-    customTuning = false;
-    settings.instrument = target.value;
-    settings.tuning = [...INSTRUMENTS[target.value].tunings.Standard];
-    settings.strings = [...settings.tuning.keys()];
-  } else if (target.name === 'tuning') {
-    customTuning = target.value === 'Custom';
-    if (!customTuning) settings.tuning = [...INSTRUMENTS[settings.instrument].tunings[target.value]];
-  } else if (target.dataset.string) {
-    settings.tuning = settings.tuning.with(Number(target.dataset.string), Number(target.value));
-  }
-  // Moving one end of the range past the other drags the other along.
-  if (Number(form.from.value) > Number(form.to.value)) {
-    (event.target === form.from ? form.to : form.from).value = event.target.value;
-  }
-  settings.from = Number(form.from.value);
-  settings.to = Number(form.to.value);
-  settings.accidentals = form.accidentals.value;
-  settings.wood = form.wood.value;
-  settings.markers = form.markers.value;
-  settings.leftHanded = form.hand.value === 'left';
-  if (event.target.name === 'neck') {
-    const wasFull = settings.to === maxFret();
-    settings.extended = Number(form.neck.value) === LONG_NECK;
-    settings.to = wasFull ? maxFret() : Math.min(settings.to, maxFret());
-    settings.from = Math.min(settings.from, settings.to);
-  }
-  fillForm();
-  save(state);
-  apply();
-});
-form.addEventListener('submit', (event) => event.preventDefault());
-
 $('#modes').addEventListener('change', (event) => {
   settings.mode = event.target.value;
   round = undefined; // the other mode asks a different kind of question
@@ -238,6 +152,7 @@ $('#modes').addEventListener('change', (event) => {
 
 $('#volume').value = settings.volume;
 setVolume(settings.volume);
-fillForm();
+createSetup({ state, view: settings, title: 'What you practise', frets: 'Practise frets', onChange: apply });
+$(`input[name="mode"][value="${settings.mode}"]`).checked = true;
 showStats();
 apply();

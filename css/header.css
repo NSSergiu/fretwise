@@ -47,6 +47,9 @@ nav a { display: inline-block; padding: var(--s2) 0; font-weight: 600; }
 }
 @media (max-width: 440px) {
   header .btn, nav .soon { display: none; }
+  .brand { font-size: 17px; }
+  nav a { margin-right: var(--s2); }
+  nav a:last-child { margin-right: 0; }
 }
 
 /* Small guitar bits in the margins, bobbing gently. */

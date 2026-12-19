@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#2b5c9e">
+  <title>Guitar Theory: scales on the fretboard</title>
+  <meta name="description" content="See any scale in any key on a guitar or bass neck.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%235b4bd5'/></svg>">
+  <link rel="preload" href="fonts/BricolageGrotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/header.css">
+  <script type="module" src="js/scales.js"></script>
+</head>
+<body class="game">
+  <!-- Guitar bits used as small decorations. "currentColor" takes the .deco colour. -->
+  <svg class="sr-only" aria-hidden="true">
+    <defs>
+      <path id="pick" fill="currentColor" d="M50 96C36 85 6 48 6 27C6 8 28 4 50 4s44 4 44 23C94 48 64 85 50 96z"/>
+      <g id="pedal">
+        <rect fill="currentColor" stroke="#1a1a1a" stroke-width="5" x="8" y="6" width="84" height="128" rx="14"/>
+        <g fill="#fbfaf7" stroke="#1a1a1a" stroke-width="4"><circle cx="31" cy="36" r="13"/><circle cx="69" cy="36" r="13"/><circle cx="50" cy="104" r="17"/></g>
+        <path stroke="#1a1a1a" stroke-width="4" stroke-linecap="round" d="M31 36l-6-8M69 36l7-7M26 66h48"/>
+        <circle fill="#e2483d" cx="50" cy="78" r="5"/>
+      </g>
+    </defs>
+  </svg>
+
+  <header>
+    <a class="brand" href="./">
+      <svg class="logo" width="30" height="24" viewBox="0 0 30 24" aria-hidden="true"><path d="M2 12q3-9 6 0t6 0q3-13 6 0t6 0q2-5 4 0"/></svg>
+      Guitar Theory
+    </a>
+    <nav aria-label="Sections">
+      <a href="./#games">Games</a>
+      <a href="scales.html">Scales</a>
+      <a href="./#lessons">Lessons <span class="soon">Soon</span></a>
+    </nav>
+    <a class="btn small" href="fretboard.html">Play now</a>
+  </header>
+
+  <main>
+    <section class="stage">
+      <svg class="deco red" viewBox="0 0 100 100" style="--x:8%;--y:34px;--w:34px;--r:-24deg" aria-hidden="true"><use href="#pick"/></svg>
+      <svg class="deco gold" viewBox="0 0 100 140" style="--x:11%;--y:116px;--w:56px;--r:-9deg" aria-hidden="true"><use href="#pedal"/></svg>
+      <svg class="deco green" viewBox="0 0 100 140" style="--x:84%;--y:40px;--w:64px;--r:10deg" aria-hidden="true"><use href="#pedal"/></svg>
+      <svg class="deco white" viewBox="0 0 100 100" style="--x:90%;--y:170px;--w:24px;--r:28deg" aria-hidden="true"><use href="#pick"/></svg>
+      <fieldset id="keys" class="pill segmented"><legend class="sr-only">Key</legend></fieldset>
+      <div class="picker">
+        <select id="scale" aria-label="Scale"></select>
+        <fieldset id="labels" class="pill segmented"><legend class="sr-only">Show on the dots</legend>
+          <label><input type="radio" name="labels" value="notes"><span>Notes</span></label>
+          <label><input type="radio" name="labels" value="degrees"><span>Degrees</span></label>
+        </fieldset>
+      </div>
+      <h1 id="title" aria-live="polite"></h1>
+      <p id="feedback" role="status"></p>
+      <div id="board"></div>
+      <dl class="facts">
+        <div><dt>Notes</dt><dd id="notes"></dd></div>
+        <div><dt>Steps</dt><dd id="steps"></dd></div>
+      </dl>
+    </section>
+
+    <div class="edge from-blue to-green" aria-hidden="true"><svg viewBox="0 0 2880 48" preserveAspectRatio="none"><path d="M0 24q90-30 180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0V49H0z"/></svg></div>
+
+    <section class="setup">
+      <noscript>This page needs JavaScript.</noscript>
+    </section>
+  </main>
+</body>
+</html>

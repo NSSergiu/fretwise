@@ -189,7 +189,7 @@ footer a { color: var(--muted); }
 .stage > :not(.deco) { position: relative; }
 .stage :focus-visible, .game footer :focus-visible { outline-color: var(--pickguard); }
 
-.game #modes.segmented {
+.game .pill.segmented {
   display: inline-flex;
   padding: var(--s1);
   gap: var(--s1);
@@ -305,6 +305,21 @@ footer a { color: var(--muted); }
 }
 
 .side-dot { fill: #221a14; }
+
+/* Scales page: pickers above the neck, facts below it. */
+.game #keys.segmented { flex-wrap: wrap; justify-content: center; border-radius: 28px; }
+#keys span { min-width: 52px; padding: 0 var(--s2); }
+.picker { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s3); margin-top: var(--s4); }
+.picker select { min-height: 52px; border: 2px solid var(--tolex); border-radius: 999px; box-shadow: 0 5px 0 var(--tolex); color: var(--tolex); font: 700 18px "Bricolage", system-ui, sans-serif; }
+.picker option, .picker optgroup { background: var(--pickguard); color: var(--tolex); }
+.cell.root .dot, .cell.scale .dot { opacity: 1; }
+.cell.scale circle { fill: var(--pickguard); stroke: var(--tolex); }
+.cell.root circle { fill: var(--fiesta-red); stroke: var(--pickguard); stroke-width: 4; }
+.cell.root text, .cell.scale text { fill: var(--tolex); }
+.facts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s3); margin: var(--s3) 0 0; }
+.facts div { min-width: 240px; max-width: 100%; padding: var(--s2) var(--s4); border: 2px solid var(--tolex); border-radius: 18px; background: var(--gold); box-shadow: 0 5px 0 var(--tolex); color: var(--tolex); }
+.facts dt { font-size: 14px; font-weight: 700; }
+.facts dd { margin: 0; font: 800 24px/1.3 "Bricolage", system-ui, sans-serif; }
 
 /* Volume lives in a corner button, so it is at hand without unbalancing the stage. */
 #volume-button, #volume-pop {

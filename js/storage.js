@@ -1,4 +1,4 @@
-import { INSTRUMENTS, LONG_NECK, SHORT_NECK, pitchRange } from './theory.js';
+import { INSTRUMENTS, LONG_NECK, SCALES, SHORT_NECK, pitchRange } from './theory.js';
 
 const KEY = 'guitar-theory';
 
@@ -16,11 +16,16 @@ export function sanitize(data) {
     return Number.isInteger(pitch) && pitch >= low && pitch <= high;
   });
   const all = [...standard.keys()];
-  const strings = Array.isArray(s.strings) ? all.filter((n) => s.strings.includes(n)) : [];
   const extended = s.extended !== false; // 24 frets unless 12 was chosen
   const max = extended ? LONG_NECK : SHORT_NECK;
-  const from = int(s.from, max, 0);
-  const to = s.wood ? int(s.to, max, max) : max;
+  // Which strings and frets are shown; each page with a fretboard has its own.
+  const view = (saved, savedTo) => {
+    const strings = Array.isArray(saved.strings) ? all.filter((n) => saved.strings.includes(n)) : [];
+    const from = int(saved.from, max, 0);
+    const to = int(savedTo, max, max);
+    return { strings: strings.length ? strings : all, from: Math.min(from, to), to: Math.max(from, to) };
+  };
+  const scales = s.scales ?? {};
   return {
     settings: {
       mode: pick(s.mode, ['find', 'name']),
@@ -32,9 +37,13 @@ export function sanitize(data) {
       wood: pick(s.wood, ['rosewood', 'ebony', 'maple']),
       markers: pick(s.markers, ['dots', 'trapezoid']),
       volume: int(s.volume, 100, 80),
-      strings: strings.length ? strings : all,
-      from: Math.min(from, to),
-      to: Math.max(from, to),
+      ...view(s, s.wood ? s.to : max),
+      scales: {
+        root: int(scales.root, 11, 0),
+        scale: pick(scales.scale, Object.keys(SCALES)),
+        labels: pick(scales.labels, ['notes', 'degrees']),
+        ...view(scales, scales.to),
+      },
     },
     stats: {
       score: int(t.score, Number.MAX_SAFE_INTEGER, 0),

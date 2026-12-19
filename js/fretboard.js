@@ -9,6 +9,7 @@ const END = WIDTH - 8;
 const SPACING = 0.65;
 // String gauges, thinnest first. A guitar's three thinnest strings are plain steel, the rest are wound.
 const GAUGES = { guitar: [1.7, 2.1, 2.6, 3.2, 4, 4.9, 5.8, 6.8], bass: [4.5, 5.5, 6.6, 7.8, 9] };
+const KINDS = ['correct', 'wrong', 'target', 'root', 'scale'];
 const PLAIN = { guitar: 3, bass: 0 };
 const MARKERS = [3, 5, 7, 9, 12, 15, 17, 19, 21, 24];
 // Wood: edge and centre colour, then how strong the grain is.
@@ -30,7 +31,7 @@ function gradient(defs, id, stops, vertical) {
   stops.forEach(([offset, color]) => el('stop', { offset, 'stop-color': color }, node));
 }
 
-export function createFretboard(container, { tuning, family, accidentals, strings, from, to, max, leftHanded, wood, markers, interactive, onPick, onToggle }) {
+export function createFretboard(container, { tuning, family, accidentals, strings, from, to, max, leftHanded, wood, markers, interactive, onPick, onToggle, toggleVerb = 'Practise' }) {
   const count = tuning.length;
   const BOARD = ROW * count;
   const names = tuning.map((_, string) => stringName(tuning, string, accidentals));
@@ -127,7 +128,7 @@ export function createFretboard(container, { tuning, family, accidentals, string
     const on = strings.includes(string);
     const toggle = el('g', {
       class: 'toggle', role: 'checkbox', tabindex: 0,
-      'aria-checked': on, 'aria-label': `Practise the ${names[string]} string`,
+      'aria-checked': on, 'aria-label': `${toggleVerb} the ${names[string]} string`,
     }, svg);
     rect(0, LABEL, { y: cy(string) - ROW / 2, height: ROW, class: 'hit' }, toggle);
     const top = cy(string) - 22;
@@ -195,7 +196,7 @@ export function createFretboard(container, { tuning, family, accidentals, string
 
   function mark(string, fret, kind, label) {
     const { group, text } = cells.get(`${string}:${fret}`);
-    group.classList.remove('correct', 'wrong', 'target');
+    group.classList.remove(...KINDS);
     if (kind) {
       group.getBoundingClientRect(); // restart the animation on a repeated mark
       group.classList.add(kind);
@@ -207,7 +208,7 @@ export function createFretboard(container, { tuning, family, accidentals, string
     mark,
     // What is marked now, so a redraw can put it back.
     marks: () => [...cells.values()].flatMap(({ group, text, string, fret }) => {
-      const kind = ['correct', 'wrong', 'target'].find((k) => group.classList.contains(k));
+      const kind = KINDS.find((k) => group.classList.contains(k));
       return kind ? [{ string, fret, kind, label: text.textContent }] : [];
     }),
     clear: () => cells.forEach(({ group, string, fret }) => {
