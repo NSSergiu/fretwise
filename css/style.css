@@ -313,9 +313,17 @@ footer a { color: var(--muted); }
 .picker select { min-height: 52px; border: 2px solid var(--tolex); border-radius: 999px; box-shadow: 0 5px 0 var(--tolex); color: var(--tolex); font: 700 18px "Bricolage", system-ui, sans-serif; }
 .picker option, .picker optgroup { background: var(--pickguard); color: var(--tolex); }
 .cell.root .dot, .cell.scale .dot { opacity: 1; }
-.cell.scale circle { fill: var(--pickguard); stroke: var(--tolex); }
-.cell.root circle { fill: var(--fiesta-red); stroke: var(--pickguard); stroke-width: 4; }
+.cell.scale circle { fill: var(--dot, var(--pickguard)); stroke: var(--tolex); }
+.cell.root circle { fill: var(--dot, var(--pickguard)); stroke: var(--tolex); stroke-width: 5; }
 .cell.root text, .cell.scale text { fill: var(--tolex); }
+.setup .hint, #palette, #intervals { grid-column: 1 / -1; }
+.setup .hint { margin: 0; }
+#palette, #intervals { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); }
+#palette input { appearance: none; width: 44px; height: 44px; margin: 0; border: 2px solid var(--tolex); border-radius: 50%; box-shadow: 0 4px 0 var(--tolex); cursor: pointer; }
+#palette input:checked { border-width: 5px; transform: translateY(2px); box-shadow: 0 2px 0 var(--tolex); }
+#intervals button { min-width: 56px; min-height: 48px; padding: 0 var(--s2); border: 2px solid var(--tolex); background: var(--pickguard); box-shadow: 0 4px 0 var(--tolex); color: var(--tolex); font-weight: 700; }
+#intervals button[aria-pressed="true"] { transform: translateY(2px); box-shadow: 0 2px 0 var(--tolex); }
+#intervals .absent { border-style: dashed; }
 .facts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s3); margin: var(--s3) 0 0; }
 .facts div { min-width: 240px; max-width: 100%; padding: var(--s2) var(--s4); border: 2px solid var(--tolex); border-radius: 18px; background: var(--gold); box-shadow: 0 5px 0 var(--tolex); color: var(--tolex); }
 .facts dt { font-size: 14px; font-weight: 700; }
@@ -345,3 +353,24 @@ html:has(body.game) { scroll-padding-bottom: 96px; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* The picked chord, sitting on top of the neck it describes. */
+#chordbar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s2) var(--s4); width: fit-content; max-width: 100%; margin: var(--s2) auto 0; padding: var(--s2) var(--s3); border: 2px solid var(--tolex); border-radius: 24px; background: var(--pickguard); box-shadow: 0 5px 0 var(--tolex); color: var(--tolex); scroll-margin-top: var(--s2); }
+#chordbar[hidden] { display: none; }
+#chordbar p { margin: 0; }
+#chordbar strong { font: 800 34px/1.1 "Bricolage", system-ui, sans-serif; margin-right: var(--s2); }
+#chord-notes { font-weight: 700; }
+.shapes { display: flex; align-items: center; gap: var(--s2); }
+.shapes p { display: grid; min-width: 150px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#chordbar button, #chords button { min-height: 44px; border: 2px solid var(--tolex); background: var(--gold); box-shadow: 0 4px 0 var(--tolex); color: var(--tolex); font-weight: 700; cursor: pointer; }
+.shapes button { min-width: 44px; padding: 0; font-size: 26px; }
+#chordbar button:disabled { opacity: 0.4; cursor: default; }
+#show-scale { padding: 0 var(--s3); }
+#chords-title { margin: var(--s5) 0 0; font-size: clamp(30px, 4vw, 44px); line-height: 1.1; }
+.stage .hint { margin: var(--s1) 0 var(--s3); }
+#chords { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--s3) var(--s2); }
+#chords section { display: flex; flex-direction: column; gap: var(--s2); width: 128px; }
+#chords h3 { margin: 0; font: 800 28px/1.2 "Bricolage", system-ui, sans-serif; }
+#chords p { margin: 0; }
+#chords button { padding: 0 var(--s1); background: var(--pickguard); }
+#chords button[aria-pressed="true"] { transform: translateY(2px); box-shadow: 0 2px 0 var(--tolex); background: var(--gold); }

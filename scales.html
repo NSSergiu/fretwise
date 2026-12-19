@@ -56,11 +56,23 @@
       </div>
       <h1 id="title" aria-live="polite"></h1>
       <p id="feedback" role="status"></p>
+      <div id="chordbar" role="group" aria-label="Chord on the neck" hidden>
+        <p class="chord" aria-live="polite"><strong id="chord-name"></strong> <span id="chord-notes"></span></p>
+        <div class="shapes">
+          <button type="button" id="prev" aria-label="Previous shape">‹</button>
+          <p aria-live="polite"><span id="shape-count"></span> <span id="shape-frets"></span></p>
+          <button type="button" id="next" aria-label="Next shape">›</button>
+        </div>
+        <button type="button" id="show-scale">Show scale</button>
+      </div>
       <div id="board"></div>
       <dl class="facts">
         <div><dt>Notes</dt><dd id="notes"></dd></div>
         <div><dt>Steps</dt><dd id="steps"></dd></div>
       </dl>
+      <h2 id="chords-title">Chords in this scale</h2>
+      <p class="hint">Pick a chord to see how to play it.</p>
+      <div id="chords" role="group" aria-labelledby="chords-title"></div>
     </section>
 
     <div class="edge from-blue to-green" aria-hidden="true"><svg viewBox="0 0 2880 48" preserveAspectRatio="none"><path d="M0 24q90-30 180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0t180 0V49H0z"/></svg></div>

@@ -2,7 +2,7 @@
 
 ## Next time
 - [x] Finish the Fretboard Notes game, including its UI (approved 2026-12-19).
-- [ ] Scales explorer (https://chord.rocks/7-string-guitar/scales): first version done (`scales.html`, 20 scales). Still to discuss: chords in the scale, playback, more scales.
+- [ ] Scales explorer (https://chord.rocks/7-string-guitar/scales): 20 scales, and the chords in each with playable shapes (`scales.html`). Still to discuss: chord playback, more scales.
 
 ## Later
 - [ ] Interval training game.

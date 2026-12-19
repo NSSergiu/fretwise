@@ -194,9 +194,10 @@ export function createFretboard(container, { tuning, family, accidentals, string
   container.replaceChildren(svg);
   container.scrollLeft = same ? scroll : leftHanded ? container.scrollWidth : 0;
 
-  function mark(string, fret, kind, label) {
+  function mark(string, fret, kind, label, color = '') {
     const { group, text } = cells.get(`${string}:${fret}`);
     group.classList.remove(...KINDS);
+    group.style.setProperty('--dot', color); // '' leaves the colour to the stylesheet
     if (kind) {
       group.getBoundingClientRect(); // restart the animation on a repeated mark
       group.classList.add(kind);

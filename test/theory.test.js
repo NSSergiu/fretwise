@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import {
   INSTRUMENTS, LONG_NECK, noteAt, noteName, pitchRange, sampleName, stringLetter, stringName, tuningName,
-  SCALES, scaleNotes, scaleSteps,
+  SCALES, scaleNotes, scaleSteps, CHORDS, chordShapes, scaleChords,
 } from '../js/theory.js';
 
 const STANDARD = INSTRUMENTS.guitar6.tunings.Standard;
@@ -82,4 +82,58 @@ test('every scale climbs from its root within one octave', () => {
   }
   assert.equal(scaleSteps('Major').join(' '), 'W W H W W W H');
   assert.equal(scaleSteps('Minor Pentatonic').join(' '), 'W+H W W W+H W');
+});
+
+const chordsOf = (root, scale) => scaleChords(scaleNotes(root, scale)).flatMap((group) => group.chords);
+const chord = (name) => chordsOf(0, 'Chromatic').find((c) => c.name === name);
+const FULL = { strings: [0, 1, 2, 3, 4, 5], from: 0, to: 24 };
+const text = (shape) => shape.map((fret) => fret ?? 'x').join(' ');
+
+test('only the chords made of scale notes are listed', () => {
+  const names = chordsOf(9, 'Major').map((c) => c.name);
+  for (const name of ['A', 'Bm', 'C♯m', 'D', 'E7', 'F♯m', 'G♯m7♭5', 'G♯dim']) assert.ok(names.includes(name), name);
+  assert.deepEqual(names.slice(0, 3), ['A', 'A5', 'Asus2']); // the table's order, numbers included
+  for (const name of ['Am', 'B', 'G♯', 'Amaj7♯5']) assert.ok(!names.includes(name), name);
+  for (const scale of Object.keys(SCALES)) {
+    const inScale = new Set(scaleNotes(3, scale).map((n) => n.pc));
+    for (const c of chordsOf(3, scale)) assert.ok(c.tones.every((t) => inScale.has(t.pc)), `${scale} ${c.name}`);
+  }
+});
+
+test('the usual open and barre shapes are found', () => {
+  const shapes = (name) => chordShapes(STANDARD, chord(name), FULL).map(text);
+  assert.equal(shapes('A')[0], 'x 0 2 2 2 0');
+  assert.ok(shapes('C').includes('x 3 2 0 1 0'));
+  assert.ok(shapes('G').includes('3 2 0 0 0 3'));
+  assert.ok(shapes('F').includes('1 3 3 2 1 1'));
+  assert.ok(shapes('E').includes('0 2 2 1 0 0'));
+});
+
+test('every shape can be held and sounds its chord from the root', () => {
+  for (const [instrument, { tunings }] of Object.entries(INSTRUMENTS)) {
+    const tuning = tunings.Standard;
+    for (const view of [{ from: 0, to: 24 }, { from: 5, to: 9 }]) {
+      const strings = [...tuning.keys()];
+      for (const c of CHORDS.map(([type]) => chord(`C${type === 'maj' ? '' : type}`))) {
+        for (const shape of chordShapes(tuning, c, { ...view, strings })) {
+          const label = `${instrument} ${c.name} ${text(shape)}`;
+          const played = shape.flatMap((fret, string) => (fret === null ? [] : [{ fret, string, pitch: tuning[string] + fret }]));
+          assert.equal(played.at(-1).string - played[0].string, played.length - 1, label);
+          assert.equal(Math.min(...played.map((p) => p.pitch)) % 12, c.tones[0].pc, label);
+          assert.ok(played.every((p) => p.fret >= view.from && p.fret <= view.to && c.tones.some((t) => t.pc === p.pitch % 12)), label);
+          const fretted = played.map((p) => p.fret).filter(Boolean);
+          assert.ok(!fretted.length || Math.max(...fretted) - Math.min(...fretted) <= 3, label);
+          const needed = c.tones.filter((t) => c.tones.length < 5 || t.degree !== '5');
+          assert.ok(needed.every((t) => played.some((p) => p.pitch % 12 === t.pc)), label);
+          if (c.type === '5') assert.ok(played.length <= 3, label);
+        }
+      }
+    }
+  }
+});
+
+test('switched-off strings are left alone', () => {
+  const shapes = chordShapes(STANDARD, chord('A'), { ...FULL, strings: [2, 3, 4] });
+  assert.ok(shapes.length);
+  assert.ok(shapes.every((shape) => [0, 1, 5].every((s) => shape[s] === null)));
 });

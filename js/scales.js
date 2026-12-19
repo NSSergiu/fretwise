@@ -1,13 +1,20 @@
-import { INSTRUMENTS, SCALE_GROUPS, noteAt, noteName, scaleNotes, scaleSteps } from './theory.js';
+import {
+  INSTRUMENTS, SCALE_GROUPS, chordShapes, noteAt, noteName, scaleChords, scaleNotes, scaleSteps,
+} from './theory.js';
 import { createFretboard } from './fretboard.js';
-import { load, save } from './storage.js';
+import { PALETTE, load, save } from './storage.js';
 import { createSetup, maxFret } from './setup.js';
 
 const state = load();
 const { settings } = state;
 const view = settings.scales;
 const $ = (selector) => document.querySelector(selector);
+const INTERVALS = ['1', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♭6', '6', '♭7', '7'];
+let brush = 'blue'; // the palette colour the next tapped interval gets
 let board;
+let picked = null; // the chord on the neck, as 'pitch:type'; null shows the whole scale
+let shape = 0; // which of its shapes
+let shapeCount = 0;
 
 function toggleString(string) {
   const on = view.strings.includes(string);
@@ -21,6 +28,52 @@ function toggleString(string) {
   board.focusToggle(string);
 }
 
+// A chip per interval, named as this scale spells it; dashed ones are not in the scale.
+function showIntervals(notes) {
+  [...$('#intervals').children].forEach((chip, interval) => {
+    const note = notes.find((n) => n.semitones === interval);
+    const color = view.colors[interval];
+    chip.textContent = note?.degree ?? INTERVALS[interval];
+    chip.classList.toggle('absent', !note);
+    chip.setAttribute('aria-pressed', Boolean(color));
+    chip.setAttribute('aria-label', `${chip.textContent}${color ? `, ${color}` : ''}${note ? '' : ', not in this scale'}`);
+    chip.style.background = PALETTE[color] ?? '';
+  });
+}
+
+const keyOf = (chord) => `${chord.tones[0].pc}:${chord.type}`;
+
+// A column of buttons per scale note; only rebuilt when the chords change, so focus stays put.
+function listChords(groups) {
+  const list = $('#chords');
+  const listed = groups.map(({ root, chords }) => `${root.name}:${chords.map((c) => c.name)}`).join(';');
+  if (list.dataset.listed !== listed) {
+    list.dataset.listed = listed;
+    list.innerHTML = groups.map(({ root, chords }) => `<section><h3>${root.name}</h3>${chords.map((chord) =>
+      `<button type="button" data-chord="${keyOf(chord)}">${chord.name}</button>`).join('') || '<p>None</p>'}</section>`).join('');
+  }
+  for (const button of list.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', button.dataset.chord === picked);
+  }
+}
+
+// Fills the bar above the neck and returns what to mark: the picked shape, or nothing.
+function showChord(chord, notes) {
+  $('#chordbar').hidden = !chord;
+  if (!chord) return null;
+  const shapes = chordShapes(settings.tuning, chord, view);
+  shapeCount = shapes.length;
+  shape = Math.min(shape, Math.max(0, shapeCount - 1));
+  const frets = shapes[shape] ?? [];
+  $('#chord-name').textContent = chord.name;
+  $('#chord-notes').textContent = chord.tones.map((tone) => notes.find((n) => n.pc === tone.pc).name).join(' ');
+  $('#shape-count').textContent = shapeCount ? `Shape ${shape + 1} of ${shapeCount}` : 'No shapes';
+  $('#shape-frets').textContent = frets.map((fret) => fret ?? 'x').join(' ');
+  $('#prev').disabled = $('#next').disabled = shapeCount < 2;
+  if (!shapeCount) $('#feedback').textContent = 'No shape fits these strings and frets';
+  return frets;
+}
+
 function draw() {
   const notes = scaleNotes(view.root, view.scale, settings.accidentals);
   const title = `${notes[0].name} ${view.scale}`;
@@ -30,6 +83,12 @@ function draw() {
   $('#steps').textContent = scaleSteps(view.scale).join(' ');
   $('#feedback').textContent = '';
   [...$('#keys').querySelectorAll('span')].forEach((span, pc) => { span.textContent = noteName(pc, settings.accidentals); });
+
+  showIntervals(notes);
+  const groups = scaleChords(notes);
+  listChords(groups);
+  const chord = groups.flatMap((group) => group.chords).find((c) => keyOf(c) === picked);
+  const frets = showChord(chord, notes);
 
   board = createFretboard($('#board'), {
     ...settings,
@@ -43,9 +102,14 @@ function draw() {
   const byPitch = new Map(notes.map((note) => [note.pc, note]));
   for (const string of view.strings) {
     for (let fret = view.from; fret <= view.to; fret++) {
+      if (frets && frets[string] !== fret) continue;
       const note = byPitch.get(noteAt(settings.tuning[string], fret));
       if (!note) continue;
-      board.mark(string, fret, note.degree === '1' ? 'root' : 'scale', view.labels === 'degrees' ? note.degree : note.name);
+      // With a chord on the neck, the ring and the degrees count from the chord's root.
+      const tone = chord?.tones.find((t) => t.pc === note.pc);
+      const label = view.labels === 'degrees' ? (tone ?? note).degree : note.name;
+      const isRoot = tone ? tone === chord.tones[0] : !note.semitones;
+      board.mark(string, fret, isRoot ? 'root' : 'scale', label, PALETTE[view.colors[note.semitones]]);
     }
   }
 }
@@ -67,9 +131,44 @@ $('.stage').addEventListener('change', ({ target }) => {
   else if (target.name === 'labels') view.labels = target.value;
   else if (target.id === 'scale') view.scale = target.value;
   else return;
+  if (target.name !== 'labels') picked = null;
   save(state);
   draw();
 });
 
+$('#chords').addEventListener('click', ({ target }) => {
+  if (!target.dataset.chord) return;
+  picked = target.dataset.chord;
+  shape = 0;
+  draw();
+  $('#chordbar').scrollIntoView();
+});
+for (const [id, step] of [['#prev', -1], ['#next', 1]]) {
+  $(id).addEventListener('click', () => {
+    shape = (shape + step + shapeCount) % shapeCount;
+    draw();
+  });
+}
+$('#show-scale').addEventListener('click', () => {
+  const button = $(`#chords [data-chord="${picked}"]`);
+  picked = null;
+  draw();
+  button?.focus({ preventScroll: true });
+});
+
 createSetup({ state, view, title: 'Your instrument', frets: 'Show frets', onChange: draw });
+$('#options').insertAdjacentHTML('beforeend', `
+  <h3>Highlight intervals</h3>
+  <p class="hint">Pick a colour, then tap intervals to paint or clear them.</p>
+  <fieldset id="palette"><legend class="sr-only">Colour</legend>${Object.entries(PALETTE).map(([color, value]) =>
+    `<input type="radio" name="brush" value="${color}" aria-label="${color}" style="background: ${value}">`).join('')}</fieldset>
+  <div id="intervals" role="group" aria-label="Intervals">${'<button type="button"></button>'.repeat(12)}</div>`);
+$(`input[name="brush"][value="${brush}"]`).checked = true;
+$('#palette').addEventListener('change', ({ target }) => { brush = target.value; });
+[...$('#intervals').children].forEach((chip, interval) => chip.addEventListener('click', () => {
+  if (view.colors[interval] === brush) delete view.colors[interval];
+  else view.colors[interval] = brush;
+  save(state);
+  draw();
+}));
 draw();

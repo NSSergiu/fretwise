@@ -142,3 +142,90 @@ export function scaleSteps(scale) {
   const semitones = spell('C', scale).map((note) => note.semitones);
   return semitones.map((from, i) => ['H', 'W', 'W+H'][(semitones[i + 1] ?? 12) - from - 1]);
 }
+
+// Chords are written like scales; 9 and 11 are the 2nd and 4th an octave up.
+// A list, not an object, so that '5', '6' and '7' keep their place.
+export const CHORDS = [
+  ['maj', '1 3 5'], ['m', '1 ♭3 5'], ['5', '1 5'], ['sus2', '1 2 5'], ['sus4', '1 4 5'], ['dim', '1 ♭3 ♭5'], ['aug', '1 3 ♯5'],
+  ['6', '1 3 5 6'], ['m6', '1 ♭3 5 6'], ['6add9', '1 3 5 6 9'],
+  ['7', '1 3 5 ♭7'], ['maj7', '1 3 5 7'], ['m7', '1 ♭3 5 ♭7'], ['m7♭5', '1 ♭3 ♭5 ♭7'], ['dim7', '1 ♭3 ♭5 ♭♭7'], ['mMaj7', '1 ♭3 5 7'], ['dimMaj7', '1 ♭3 ♭5 7'], ['augMaj7', '1 3 ♯5 7'], ['7♭5', '1 3 ♭5 ♭7'], ['7♯5', '1 3 ♯5 ♭7'], ['7sus4', '1 4 5 ♭7'],
+  ['add9', '1 3 5 9'], ['madd9', '1 ♭3 5 9'], ['9', '1 3 5 ♭7 9'], ['maj9', '1 3 5 7 9'], ['m9', '1 ♭3 5 ♭7 9'], ['mMaj9', '1 ♭3 5 7 9'],
+  ['11', '1 3 5 ♭7 9 11'], ['maj11', '1 3 5 7 9 11'], ['m11', '1 ♭3 5 ♭7 9 11'],
+];
+
+// Every chord built on a note of the scale that uses only its notes. Enharmonics count.
+export function scaleChords(notes) {
+  const inScale = new Set(notes.map((note) => note.pc));
+  return notes.map((root) => ({
+    root,
+    chords: CHORDS.map(([type, formula]) => ({
+      name: `${root.name}${type === 'maj' ? '' : type}`,
+      type,
+      tones: formula.split(' ').map((degree) => {
+        const number = Number(degree.match(/\d+/)[0]);
+        const semitones = MAJOR[(number - 1) % 7] + count(degree, '♯') - count(degree, '♭');
+        return { pc: (root.pc + semitones) % 12, degree };
+      }),
+    })).filter((chord) => chord.tones.every((tone) => inScale.has(tone.pc))),
+  }));
+}
+
+const REACH = 3; // frets between the lowest and highest fretted note
+
+// One finger per note, except that the lowest fret can be barred below no open string.
+function playable(frets) {
+  const fretted = frets.filter((fret) => fret > 0);
+  if (fretted.length <= 4) return true;
+  const low = Math.min(...fretted);
+  return fretted.filter((fret) => fret > low).length <= 3 && !frets.slice(frets.indexOf(low)).includes(0);
+}
+
+// Ways to hold a chord: a fret per string, lowest string first, null where it is not played.
+// One shape per place the root can be played in the bass, ordered up the neck.
+export function chordShapes(tuning, { type, tones }, { strings, from, to }) {
+  const root = tones[0].pc;
+  // Chords of five notes or more may leave out the 5th.
+  const needed = tones.filter((tone) => tones.length < 5 || tone.degree !== '5').map((tone) => tone.pc);
+  const most = type === '5' ? 3 : tuning.length;
+  const sounds = new Set(tones.map((tone) => tone.pc));
+  const best = new Map(); // "string:fret" of the bass note -> its best shape
+  const rank = (frets) => [
+    -frets.filter((fret) => fret !== null).length,
+    frets.reduce((sum, fret) => sum + (fret ?? 0), 0),
+  ];
+  const better = (a, b) => !b || (rank(a)[0] - rank(b)[0] || rank(a)[1] - rank(b)[1]) < 0;
+
+  for (let start = Math.max(1, from); start <= Math.max(1, to); start++) {
+    const window = [];
+    if (from === 0) window.push(0);
+    for (let fret = start; fret <= Math.min(to, start + REACH); fret++) window.push(fret);
+    const choices = tuning.map((open, string) =>
+      (strings.includes(string) ? window.filter((fret) => sounds.has(noteAt(open, fret))) : []));
+
+    // Adds neighbouring strings above the bass one, keeping every chord that is complete.
+    const grow = (frets, bass, key) => {
+      const played = frets.filter((fret) => fret !== null);
+      const pcs = frets.flatMap((fret, string) => (fret === null ? [] : [noteAt(tuning[string], fret)]));
+      const lowest = Math.min(...frets.flatMap((fret, string) => (fret === null ? [] : [tuning[string] + fret])));
+      if (needed.every((pc) => pcs.includes(pc)) && lowest === tuning[bass] + frets[bass] && playable(frets)) {
+        const shape = tuning.map((_, string) => frets[string] ?? null);
+        if (better(shape, best.get(key))) best.set(key, shape);
+      }
+      const string = frets.length;
+      if (played.length === most || string === tuning.length) return;
+      for (const fret of choices[string]) grow([...frets, fret], bass, key);
+    };
+
+    choices.forEach((frets, bass) => {
+      for (const fret of frets) {
+        if (noteAt(tuning[bass], fret) !== root) continue;
+        grow([...Array(bass).fill(null), fret], bass, `${bass}:${fret}`);
+      }
+    });
+  }
+  // By the lowest fretted note, then the highest, so the open shape comes before its stretched cousins.
+  const reach = (pick, frets) => pick(...frets.filter((fret) => fret > 0));
+  const unique = new Map([...best.values()].map((frets) => [`${frets}`, frets]));
+  return [...unique.values()].sort((a, b) => reach(Math.min, a) - reach(Math.min, b)
+    || reach(Math.max, a) - reach(Math.max, b));
+}

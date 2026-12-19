@@ -2,6 +2,12 @@ import { INSTRUMENTS, LONG_NECK, SCALES, SHORT_NECK, pitchRange } from './theory
 
 const KEY = 'guitar-theory';
 
+// Highlight colours, all light enough for dark text.
+export const PALETTE = {
+  red: '#e2483d', orange: '#f08a3c', gold: '#e8b64c', green: '#8fca5a',
+  teal: '#5cc9b0', blue: '#7fb2f0', purple: '#b9a0f0', pink: '#f59ac1',
+};
+
 // Saved data may be old or hand-edited, so every field is checked.
 export function sanitize(data) {
   const s = data?.settings ?? {};
@@ -26,6 +32,9 @@ export function sanitize(data) {
     return { strings: strings.length ? strings : all, from: Math.min(from, to), to: Math.max(from, to) };
   };
   const scales = s.scales ?? {};
+  // Semitones above the root, each with a colour. Only the root is coloured to begin with.
+  const colors = Object.fromEntries(Object.entries(scales.colors ?? { 0: 'red' })
+    .filter(([interval, color]) => /^(\d|1[01])$/.test(interval) && Object.hasOwn(PALETTE, color)));
   return {
     settings: {
       mode: pick(s.mode, ['find', 'name']),
@@ -42,6 +51,7 @@ export function sanitize(data) {
         root: int(scales.root, 11, 0),
         scale: pick(scales.scale, Object.keys(SCALES)),
         labels: pick(scales.labels, ['notes', 'degrees']),
+        colors,
         ...view(scales, scales.to),
       },
     },

@@ -89,7 +89,13 @@ test('a question stays unless the new settings rule it out', () => {
 test('the scales page keeps its own strings and frets', () => {
   const { settings } = sanitize({ settings: { strings: [0], scales: { root: 9, scale: 'Dorian', labels: 'degrees', from: 3, to: 7 } } });
   assert.deepEqual(settings.strings, [0]);
-  assert.deepEqual(settings.scales, { root: 9, scale: 'Dorian', labels: 'degrees', strings: [0, 1, 2, 3, 4, 5], from: 3, to: 7 });
+  assert.deepEqual(settings.scales, { root: 9, scale: 'Dorian', labels: 'degrees', colors: { 0: 'red' }, strings: [0, 1, 2, 3, 4, 5], from: 3, to: 7 });
   const bad = sanitize({ settings: { scales: { root: 40, scale: 'Nope', labels: 1, strings: [99] } } }).settings.scales;
-  assert.deepEqual(bad, { root: 0, scale: 'Major', labels: 'notes', strings: [0, 1, 2, 3, 4, 5], from: 0, to: 24 });
+  assert.deepEqual(bad, { root: 0, scale: 'Major', labels: 'notes', colors: { 0: 'red' }, strings: [0, 1, 2, 3, 4, 5], from: 0, to: 24 });
+});
+
+test('only real intervals keep a highlight colour', () => {
+  const colors = (saved) => sanitize({ settings: { scales: { colors: saved } } }).settings.scales.colors;
+  assert.deepEqual(colors({ 7: 'blue', 12: 'red', 3: 'beige', x: 'red', 4: 'toString' }), { 7: 'blue' });
+  assert.deepEqual(colors({}), {}); // every highlight cleared stays cleared
 });
